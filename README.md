@@ -13,7 +13,7 @@ data/
     download_log.csv   what was downloaded, from where, and when
   clean/      cleaned and merged datasets made by scripts or notebooks
 proposal/     proposal.md (the full project proposal)
-AGENTS.md     short project summary for AI agents (CLAUDE.md points to it)
+AGENTS.md     short project summary for AI agents
 docs/         one folder per analyst for their analysis write-up
   leng_layhok/  kong_sophea/  keo_kimhong/  member2/
 notebooks/    Jupyter notebooks (EDA, tests, regression, time series)
