@@ -1,40 +1,155 @@
 # Data Overview
 
-This file explains what is inside each data folder.
-
-| Folder | What is inside | Use it for |
-|---|---|---|
-| `raw/` | Original source files | Input for cleaning. Do not edit. |
-| `processed/` | First processed version | Only the minimum wage table is used. Do not analyse the rest. |
-| `cleaned/` | Final clean data | **All analysis** |
-
-`notebooks/friend_data_qc_eda.ipynb` makes the files in `cleaned/` from `raw/`.
-The minimum wage is the one exception: it comes from `processed/mlvt_minimum_wage_monthly.csv`, because there is no raw file for it.
-
-## `cleaned/`
+This file explains the 3 clean files in `data/cleaned/`. **Use these files for all analysis.**
 
 | File | One row is | Rows | Columns | Period |
 |---|---|---:|---:|---|
-| `market_prices.csv` | one product, market, month and price type | 90,820 | 26 | Jan 2003 to Sep 2026 |
-| `informal_wages.csv` | one market and month | 1,477 | 13 | Apr 2013 to Feb 2020 |
+| `market_prices.csv` | one product, in one market, in one month, retail or wholesale | 90,820 | 26 | Jan 2003 to Sep 2026 |
+| `informal_wages.csv` | one market in one month | 1,477 | 13 | Apr 2013 to Feb 2020 |
 | `monthly_master.csv` | one month | 246 | 28 | Jan 2006 to Jun 2026 |
 
-Section 4 of the cleaning notebook explains every column and every missing value.
-Leave out rows where `is_suspect` is True in `market_prices.csv`: they are likely typing errors.
+**Which file should I use?**
 
-## `raw/`
+- Compare products, provinces, or retail and wholesale: `market_prices.csv`
+- Look at the pay of informal workers by market: `informal_wages.csv`
+- Look at trends over time, or wages against prices: `monthly_master.csv`
 
-| File | What it is |
+---
+
+## 1. `market_prices.csv`: food prices
+
+Food prices from 86 markets in 25 provinces, for 49 products in 7 food groups.
+
+| Column | What it means |
 |---|---|
-| `wfp_food_prices_khm.csv` | WFP market prices and informal wages (92,297 rows) |
-| `wfp_markets_khm.csv` | List of WFP markets and where they are |
-| `imf_cpi_khm.csv` | CPI by group, Jan 2006 to Apr 2026, from the IMF |
-| `nis_cpi_jun2026.xlsx` | NIS CPI table. Used for May and June 2026 |
-| `nis_cpi_nov2026.xls` | NIS CPI table. **Not used:** groups 02 to 12 have the wrong numbers under their labels |
-| `hdx_wfp_meta.json`, `*.html` | Saved source pages, for reference |
+| `date` | The month, written as its first day. |
+| `year` | The year. |
+| `province` | The province name. |
+| `district` | The district name. |
+| `market` | The market name. |
+| `market_id` | A number for each market. |
+| `latitude` | The market's position north or south. |
+| `longitude` | The market's position east or west. |
+| `category` | The food group, like "cereals and tubers". |
+| `commodity` | The product name, like "Rice (mixed, low quality)". |
+| `commodity_id` | A number for each product. |
+| `price_type` | Retail or Wholesale. |
+| `price_flag` | The WFP label: actual, aggregate or mixed. |
+| `unit_raw` | The unit in the original file, like 5 L or 10 pcs. |
+| `unit` | The standard unit: kg, L or piece. |
+| `unit_assumption` | Shows if oil was changed from kg to litres (0.92 kg per litre). If not, "none". |
+| `price_khr_raw` | The original price in riel. |
+| `price_usd_raw` | The original price in US dollars. |
+| `price_khr` | **The price in riel for one standard unit.** |
+| `price_usd` | **The price in US dollars for one standard unit.** |
+| `min_wage_base_usd` | The minimum wage per month in US dollars. |
+| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
+| `pct_daily_min_wage` | The price as a % of one day's minimum wage. |
+| `burden_tier` | Low, Moderate or High, compared with the same product and price type. |
+| `is_outlier` | True if the price is unusual for its product, price type and year. |
+| `is_suspect` | True if the price is probably a typing error (21 rows). |
 
-CPI is for Phnom Penh only. The base is Oct-Dec 2006 = 100.
+**Missing values:** 308 rows from 2003 to 2005 have no minimum wage, because we have no source before 2006.
+This affects `min_wage_base_usd`, `daily_min_wage_usd`, `pct_daily_min_wage` and `burden_tier`.
 
-## Still to check
+**Before you use it:**
 
-The minimum wage values need to be checked against the official MLVT Prakas. Most rows do not cite one.
+- Leave out rows where `is_suspect` is True.
+- Study one product at a time. Do not average kg, litres and pieces together.
+- 93% of the rows are from 2020 or later, so use those years to compare provinces.
+
+---
+
+## 2. `informal_wages.csv`: daily pay of unskilled workers
+
+Daily pay from 42 markets in 25 provinces.
+
+| Column | What it means |
+|---|---|
+| `date` | The month, written as its first day. |
+| `year` | The year. |
+| `province` | The province name. |
+| `district` | The district name. |
+| `market` | The market name. |
+| `market_id` | A number for each market. |
+| `latitude` | The market's position north or south. |
+| `longitude` | The market's position east or west. |
+| `price_flag` | The WFP label. Here it is always "actual". |
+| `daily_wage_khr` | **The pay for one day in riel.** |
+| `daily_wage_usd` | **The pay for one day in US dollars.** |
+| `min_wage_base_usd` | The minimum wage per month in US dollars. |
+| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
+
+**Missing values:** none.
+
+---
+
+## 3. `monthly_master.csv`: CPI, wages and main prices by month
+
+This file joins everything by month.
+
+| Column | What it means |
+|---|---|
+| `date` | The month, written as its first day. |
+| `cpi_all_items` | **CPI for all goods and services.** |
+| `cpi_food_non_alc` | CPI for food and non-alcoholic drinks. |
+| `cpi_alc_tobacco` | CPI for alcohol and tobacco. |
+| `cpi_clothing_footwear` | CPI for clothes and shoes. |
+| `cpi_housing_utilities` | CPI for housing, water, electricity and gas. |
+| `cpi_furnishings` | CPI for furniture and home care. |
+| `cpi_health` | CPI for health. |
+| `cpi_transport` | CPI for transport. |
+| `cpi_communication` | CPI for communication. |
+| `cpi_recreation` | CPI for recreation and culture. |
+| `cpi_education` | CPI for education. |
+| `cpi_restaurants` | CPI for restaurants. |
+| `cpi_miscellaneous` | CPI for other goods and services. |
+| `min_wage_base_usd` | **The minimum wage per month in US dollars.** |
+| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
+| `inflation_yoy_pct` | How much all prices changed from one year before, in %. |
+| `food_inflation_yoy_pct` | How much food prices changed from one year before, in %. |
+| `wage_yoy_pct` | How much the minimum wage changed from one year before, in %. |
+| `real_min_wage_usd` | The minimum wage after removing inflation, in late-2006 prices. |
+| `rice_retail_usd_kg` | Middle (median) retail price of rice, per kg. |
+| `rice_wholesale_usd_kg` | Median wholesale price of rice, per kg. |
+| `pork_retail_usd_kg` | Median retail price of pork, per kg. |
+| `oil_retail_usd_l` | Median retail price of vegetable oil, per litre. |
+| `duck_egg_retail_usd_piece` | Median retail price of one duck egg. |
+| `informal_daily_wage_usd` | Median daily pay of unskilled workers. |
+| `rice_50kg_pct_min_wage` | The cost of 50 kg of rice as a % of the monthly minimum wage. |
+| `wfp_rows` | How many WFP prices we have for that month. |
+
+CPI shows how prices change. The base is Oct-Dec 2006 = 100, and it covers Phnom Penh only.
+
+**Missing values:**
+
+| Column | Missing months (of 246) | Why |
+|---|---:|---|
+| `duck_egg_retail_usd_piece` | 167 | Not surveyed |
+| `informal_daily_wage_usd` | 165 | Not surveyed |
+| `pork_retail_usd_kg` | 112 | Not surveyed |
+| `oil_retail_usd_l` | 112 | Not surveyed |
+| `rice_retail_usd_kg` | 111 | Not surveyed |
+| `rice_50kg_pct_min_wage` | 111 | Needs the retail rice price |
+| `inflation_yoy_pct` | 12 | The first year has no year before it |
+| `food_inflation_yoy_pct` | 12 | The first year has no year before it |
+| `wage_yoy_pct` | 12 | The first year has no year before it |
+| `rice_wholesale_usd_kg` | 4 | Not surveyed |
+
+We left these empty. We did not make up values.
+
+---
+
+## Where the clean data comes from
+
+`notebooks/friend_data_qc_eda.ipynb` makes the 3 files.
+
+| Source | Used for | File |
+|---|---|---|
+| WFP | Food prices and informal pay | `raw/wfp_food_prices_khm.csv` |
+| IMF | CPI, Jan 2006 to Apr 2026 | `raw/imf_cpi_khm.csv` |
+| NIS | CPI, May and Jun 2026 | `raw/nis_cpi_jun2026.xlsx` |
+| MLVT | Minimum wage | `processed/mlvt_minimum_wage_monthly.csv` |
+
+- Do not use `raw/nis_cpi_nov2026.xls`: groups 02 to 12 have the wrong numbers under their labels.
+- The minimum wage has no original source file. **Check it with the official MLVT Prakas before the report.**
