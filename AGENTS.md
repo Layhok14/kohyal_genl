@@ -55,8 +55,9 @@ The team will finish the whole project in **4–5 days, by about Dec 22–23, 20
 - `Teams!W7`: set proposal status to `Submitted`
 
 ## Repo layout (`kohyal_genl/`)
-- `data/raw/`: source files from `scripts/pull_raw_data.py`. Treat them as read-only. The one exception is `mlvt/min_wage.csv`, which is filled in by hand and must be checked against the MLVT Prakas.
-- `data/clean/`: cleaned and merged datasets
+- `data/raw/`: original source files. Treat them as read-only.
+- `data/processed/`: first processed version. Only `mlvt_minimum_wage_monthly.csv` is used; it must be checked against the MLVT Prakas.
+- `data/cleaned/`: final clean data for all analysis, made from `data/raw/` by `notebooks/friend_data_qc_eda.ipynb`
 - `proposal/`: the full project proposal
 - `docs/<analyst>/`: each analyst's analysis write-up
 - `notebooks/`, `figures/`, `scripts/`
