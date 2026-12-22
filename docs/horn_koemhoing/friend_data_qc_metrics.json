@@ -1,0 +1,322 @@
+{
+  "inventory_and_reproducibility": {
+    "raw_files_bytes": {
+      "hdx_wfp_meta.json": 33309,
+      "imf_cpi_khm.csv": 340293,
+      "nis_cpi_jun2026.xlsx": 18515,
+      "nis_cpi_nov2026.xls": 35328,
+      "nis_cpi_page.html": 129035,
+      "nis_national_cpi.html": 285179,
+      "nis_stat_table.html": 100420,
+      "nis_subnational_cpi.html": 91275,
+      "wfp_food_prices_khm.csv": 13131971,
+      "wfp_markets_khm.csv": 4847
+    },
+    "processed_files_bytes": {
+      "cambodia_living_cost_master_monthly.csv": 63639,
+      "mlvt_minimum_wage_monthly.csv": 22966,
+      "nis_cpi_monthly_coicop.csv": 44504,
+      "wfp_informal_wage_clean.csv": 274204,
+      "wfp_market_prices_clean.csv": 21510076
+    },
+    "friend_scripts_py": [],
+    "friend_notebooks_ipynb": [],
+    "friend_docs_md": []
+  },
+  "processed_file_summary": {
+    "cambodia_living_cost_master_monthly.csv": {
+      "rows": 246,
+      "cols": 45,
+      "meets_300_rows_8_cols": false,
+      "exact_duplicate_rows": 0,
+      "columns_with_missing": {
+        "inflation_mom_pct": {
+          "missing": 1,
+          "pct": 0.41
+        },
+        "inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "core_living_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "food_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "housing_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "health_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "transport_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "wage_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "real_wage_growth_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "wage_beats_inflation": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "khr_per_usd_implied": {
+          "missing": 4,
+          "pct": 1.63
+        },
+        "wfp_rice_retail_usd_kg": {
+          "missing": 111,
+          "pct": 45.12
+        },
+        "wfp_rice_wholesale_usd_kg": {
+          "missing": 4,
+          "pct": 1.63
+        },
+        "wfp_rice_retail_wholesale_spread_usd": {
+          "missing": 111,
+          "pct": 45.12
+        },
+        "rice_50kg_pct_of_min_wage": {
+          "missing": 111,
+          "pct": 45.12
+        },
+        "wfp_pork_retail_usd_kg": {
+          "missing": 112,
+          "pct": 45.53
+        },
+        "wfp_veg_oil_retail_usd_l": {
+          "missing": 160,
+          "pct": 65.04
+        },
+        "wfp_duck_eggs_retail_usd_10pcs": {
+          "missing": 167,
+          "pct": 67.89
+        },
+        "wfp_pp_avg_food_usd_kg": {
+          "missing": 164,
+          "pct": 66.67
+        },
+        "wfp_prov_avg_food_usd_kg": {
+          "missing": 92,
+          "pct": 37.4
+        },
+        "wfp_informal_daily_wage_usd": {
+          "missing": 165,
+          "pct": 67.07
+        }
+      }
+    },
+    "mlvt_minimum_wage_monthly.csv": {
+      "rows": 252,
+      "cols": 11,
+      "meets_300_rows_8_cols": false,
+      "exact_duplicate_rows": 0,
+      "columns_with_missing": {
+        "wage_yoy_pct": {
+          "missing": 12,
+          "pct": 4.76
+        }
+      }
+    },
+    "nis_cpi_monthly_coicop.csv": {
+      "rows": 246,
+      "cols": 26,
+      "meets_300_rows_8_cols": false,
+      "exact_duplicate_rows": 0,
+      "columns_with_missing": {
+        "inflation_mom_pct": {
+          "missing": 1,
+          "pct": 0.41
+        },
+        "inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "core_living_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "food_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "housing_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "health_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        },
+        "transport_inflation_yoy_pct": {
+          "missing": 12,
+          "pct": 4.88
+        }
+      }
+    },
+    "wfp_informal_wage_clean.csv": {
+      "rows": 1477,
+      "cols": 23,
+      "meets_300_rows_8_cols": true,
+      "exact_duplicate_rows": 0,
+      "columns_with_missing": {}
+    },
+    "wfp_market_prices_clean.csv": {
+      "rows": 90820,
+      "cols": 32,
+      "meets_300_rows_8_cols": true,
+      "exact_duplicate_rows": 0,
+      "columns_with_missing": {}
+    }
+  },
+  "wfp_clean_audit": {
+    "raw_data_rows": 92297,
+    "has_hxl_tag_row": false,
+    "clean_prices_rows": 90820,
+    "clean_informal_wage_rows": 1477,
+    "row_accounting_diff": 0,
+    "primary_key_duplicates": 0,
+    "unit_conversion_mismatches": 0,
+    "non_positive_prices": 0,
+    "implied_fx_min": 3714.29,
+    "implied_fx_max": 4291.68,
+    "pre2006_rows": 308,
+    "pre2006_rows_with_backfilled_wage": 308,
+    "pre2006_wage_breakdown": {
+      "2003:$45.0": 108,
+      "2004:$45.0": 104,
+      "2005:$45.0": 96
+    },
+    "cost_burden_tier_overall": {
+      "Moderate": 30300,
+      "Low": 30240,
+      "High": 30280
+    },
+    "cost_burden_tier_by_category": {
+      "cereals and tubers": {
+        "Moderate": 2612,
+        "Low": 5300,
+        "High": 469
+      },
+      "meat, fish and eggs": {
+        "High": 19655,
+        "Moderate": 748,
+        "Low": 6457
+      },
+      "milk and dairy": {
+        "High": 737
+      },
+      "miscellaneous food": {
+        "Low": 3940,
+        "Moderate": 1339,
+        "High": 965
+      },
+      "oil and fats": {
+        "High": 2118,
+        "Moderate": 2308,
+        "Low": 6
+      },
+      "pulses and nuts": {
+        "Moderate": 1205,
+        "High": 2560,
+        "Low": 32
+      },
+      "vegetables and fruits": {
+        "Moderate": 22088,
+        "Low": 14505,
+        "High": 3776
+      }
+    },
+    "commodities_99pct_high_tier_n100": [
+      "Fish (snake head)",
+      "Fish (snake head, dry)",
+      "Groundnuts",
+      "Meat (beef, fat, without bones)",
+      "Meat (chicken)",
+      "Meat (pork, with fat)",
+      "Milk (cow, fresh)",
+      "Prawn"
+    ],
+    "commodities_99pct_low_tier_n100": [
+      "Eggs (duck)",
+      "Eggs (duck, fermented)",
+      "Papaya (green)",
+      "Salt (iodised)"
+    ],
+    "outlier_iqr_counts": {
+      "1": 2664,
+      "0": 88156
+    },
+    "outlier_iqr_pct_overall": 2.93,
+    "outlier_pct_2003_2005": {
+      "2003": {
+        "outliers": 108,
+        "total": 108,
+        "pct": 100.0
+      },
+      "2004": {
+        "outliers": 85,
+        "total": 104,
+        "pct": 81.7
+      },
+      "2005": {
+        "outliers": 83,
+        "total": 96,
+        "pct": 86.5
+      }
+    },
+    "outlier_pct_2024_2026": {
+      "2024": {
+        "outliers": 670,
+        "total": 19406,
+        "pct": 3.5
+      },
+      "2025": {
+        "outliers": 307,
+        "total": 9601,
+        "pct": 3.2
+      },
+      "2026": {
+        "outliers": 249,
+        "total": 5734,
+        "pct": 4.3
+      }
+    }
+  },
+  "cpi_mlvt_master_audit": {
+    "cpi_date_range": [
+      "2006-01",
+      "2026-06"
+    ],
+    "cpi_rows": 246,
+    "cpi_missing_months_in_range": [],
+    "cpi_vs_raw_nis_jun2026_excel_mismatches": [],
+    "raw_nis_nov2026_present_but_unused_in_processed": true,
+    "mlvt_rows": 252,
+    "mlvt_rows_with_prakas_citation": 36,
+    "master_rows": 246,
+    "master_real_wage_formula_mismatches": 0,
+    "master_wage_beats_inflation_mismatches": 0,
+    "master_zero_wfp_obs_months": [
+      "2025-01",
+      "2025-02",
+      "2026-04",
+      "2026-05"
+    ],
+    "master_monthly_cost_burden_tier": {
+      "High": 82,
+      "Moderate": 82,
+      "Low": 82
+    }
+  }
+}
