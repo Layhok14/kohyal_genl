@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Standalone data quality check (QC) for my_friend_data/.
+"""Standalone data quality check (QC) for data/.
 
-Runs automated checks across all raw and processed files in my_friend_data/:
+Runs automated checks across all raw and processed files in data/:
 1. Inventory & reproducibility check (scripts, notebooks, docs)
 2. Schema, completeness, missingness, duplicates, and date continuity
-3. Cross-source accuracy (processed CPI vs. raw NIS Jun 2026 Excel in my_friend_data/data/raw/)
+3. Cross-source accuracy (processed CPI vs. raw NIS Jun 2026 Excel in data/raw/)
 4. Unit standardization, formula checks, wage backfill, outlier flags, and tier logic
 
 Only the Python standard library is used.
@@ -26,9 +26,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FRIEND_ROOT = ROOT / "my_friend_data"
-FRIEND_RAW = FRIEND_ROOT / "data" / "raw"
-FRIEND_PROC = FRIEND_ROOT / "data" / "processed"
+FRIEND_ROOT = ROOT / "data"
+FRIEND_RAW = FRIEND_ROOT / "raw"
+FRIEND_PROC = FRIEND_ROOT / "processed"
 
 
 def read_csv_dicts(path: Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -289,7 +289,7 @@ def check_cpi_and_master() -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run standalone quality checks on my_friend_data/")
+    parser = argparse.ArgumentParser(description="Run standalone quality checks on data/")
     parser.add_argument("--json", type=Path, help="Optional path to save full JSON metrics")
     args = parser.parse_args()
 

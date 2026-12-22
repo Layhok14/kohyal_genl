@@ -1,10 +1,10 @@
-# Data Quality Check (QC) Report — `my_friend_data/`
+# Data Quality Check (QC) Report — `data/`
 
 - **Analyst:** Horn Koemhoing
-- **Branch:** `qc-friend-data` (branched from `main`, containing only `my_friend_data/` and QC outputs)
+- **Branch:** `qc-friend-data` (branched from `main`, containing only `data/` and QC outputs)
 - **Automated QC script:** [`scripts/qc_friend_data.py`](../../scripts/qc_friend_data.py)
 - **Machine-readable metrics:** [`docs/horn_koemhoing/friend_data_qc_metrics.json`](./friend_data_qc_metrics.json)
-- **Scope:** Standalone quality audit of `my_friend_data/data/raw/` and `my_friend_data/data/processed/`.
+- **Scope:** Standalone quality audit of `data/raw/` and `data/processed/`.
 
 ---
 
@@ -16,7 +16,7 @@
 | **Unit conversion & FX sanity** | PASS | 0 math mismatches across 90,820 rows; 0 non-positive prices; implied FX 3,714–4,292 KHR/USD. |
 | **CPI accuracy (IMF vs. NIS Excel)** | PASS | 0 mismatches vs. raw `nis_cpi_jun2026.xlsx` across all 12 COICOP groups (Jun 2025, May 2026, Jun 2026); 0 missing months (2006-01 to 2026-06). |
 | **Master table formulas** | PASS | 0 mismatches on `real_min_wage_usd_2006` and `wage_beats_inflation` across 246 months. |
-| **Reproducibility** | **FAIL (High)** | 0 `.py` scripts, 0 notebooks, and 0 documentation files in `my_friend_data/`. Processed CSVs cannot be reproduced or audited from code. |
+| **Reproducibility** | **FAIL (High)** | 0 `.py` scripts, 0 notebooks, and 0 documentation files in `data/`. Processed CSVs cannot be reproduced or audited from code. |
 | **`is_outlier_iqr` flag** | **FAIL (High)** | Global IQR across 23 years flags **100% of 2003** (108/108), **81.7% of 2004** (85/104), and **86.5% of 2005** (83/96) as outliers due to inflation over time. |
 | **`cost_burden_tier` variable** | **FAIL (High)** | Global 1/3 tertiles across mixed commodities/units force 100% of `milk and dairy` and ≥99% of meat/fish to `High`, while eggs/salt are ≥99% `Low`. |
 | **Pre-2006 wage backfill** | **WARN (Medium)** | 308 WFP rows from 2003–2005 are silently assigned `$45` minimum wage even though `mlvt_minimum_wage_monthly.csv` starts in 2006. |
@@ -50,7 +50,7 @@
 ## 3. Issues Found & Recommended Fixes
 
 ### Issue 1 (High) — Missing Reproducibility Scripts & Documentation
-- **Evidence:** `my_friend_data/` contains `0` Python scripts, `0` notebooks, and `0` Markdown docs.
+- **Evidence:** `data/` contains `0` Python scripts, `0` notebooks, and `0` Markdown docs.
 - **Impact:** Teammates and graders cannot reproduce `data/processed/` from `data/raw/` or verify how derived variables (`core_living_cpi`, `mandatory_allowances_usd`, `is_outlier_iqr`) were computed.
 - **Fix:** Add a reproducible cleaning script (`scripts/clean_data.py`) that builds all processed CSVs directly from raw files.
 
@@ -89,7 +89,7 @@
 - **Fix:** Run core CPI + MLVT regressions on the complete 2006–2026 series, and restrict WFP-merged regressions to documented complete sub-periods.
 
 ### Issue 6 (Low) — Unused `nis_cpi_nov2026.xls` & Incomplete Prakas Citations
-- **Evidence:** `nis_cpi_nov2026.xls` exists in `my_friend_data/data/raw/` but processed CPI stops at `2026-06`. In `mlvt_minimum_wage_monthly.csv`, only **36 of 252 rows** (2020, 2025, 2026) cite an official Prakas number, and `mandatory_allowances_usd` has no source citations.
+- **Evidence:** `nis_cpi_nov2026.xls` exists in `data/raw/` but processed CPI stops at `2026-06`. In `mlvt_minimum_wage_monthly.csv`, only **36 of 252 rows** (2020, 2025, 2026) cite an official Prakas number, and `mandatory_allowances_usd` has no source citations.
 - **Fix:** Extend processed CPI with newer NIS Excel tables where available, and add Prakas citations (or clearly document unverified allowances).
 
 ---
