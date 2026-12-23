@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Objective 2 — Regional, Price-Type &amp; Category Differences (Team 01)</title>
+<style>
+  :root {
+    --navy: #0F172A;
+    --navy-mid: #1B2A4A;
+    --teal: #0D9488;
+    --teal-soft: #E6F6F4;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --orange: #D95F02;
+    --orange-soft: #FFF4EC;
+    --gray: #64748B;
+    --border: #E2E8F0;
+    --bg: #0B1220;
+    --card: #FFFFFF;
+    --text: #1E293B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 24px 8px;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    height: calc(100vh - 78px);
+    max-height: 700px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    padding: 32px 44px 26px;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide.active { display: flex; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    font-size: 1.68rem;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 14px;
+    border-bottom: 3px solid var(--teal-soft);
+    padding-bottom: 9px;
+  }
+
+  h3 {
+    font-size: 1rem;
+    color: var(--navy-mid);
+    margin-bottom: 6px;
+  }
+
+  p, li { font-size: 0.92rem; line-height: 1.46; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 5px; }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #0F172A 0%, #163A59 55%, #0D9488 100%);
+    color: #fff;
+    justify-content: center;
+    padding: 54px 64px;
+  }
+  .cover .badge {
+    display: inline-block;
+    width: fit-content;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 22px;
+  }
+  .cover h1 {
+    font-size: 2.55rem;
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 16px;
+    max-width: 900px;
+  }
+  .cover .subtitle {
+    font-size: 1.14rem;
+    color: rgba(255,255,255,0.88);
+    max-width: 780px;
+    line-height: 1.5;
+    margin-bottom: 34px;
+  }
+  .cover .meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.8);
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 18px;
+  }
+  .cover .meta strong { color: #fff; display: block; margin-bottom: 2px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; min-height: 0; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; align-items: center; min-height: 0; }
+  .grid-2-side { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 18px; align-items: center; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* Cards & KPIs */
+  .card {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card.teal { background: var(--teal-soft); border-color: #99E1DA; }
+  .card.blue { background: var(--blue-soft); border-color: #BFDBFE; }
+  .card.orange { background: var(--orange-soft); border-color: #FED7AA; }
+
+  .kpi {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .kpi.blue { border-top-color: var(--blue); }
+  .kpi.orange { border-top-color: var(--orange); }
+  .kpi .val { font-size: 1.6rem; font-weight: 800; color: var(--navy); line-height: 1.15; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--gray); margin-top: 3px; font-weight: 600; }
+
+  .callout {
+    border-left: 5px solid var(--teal);
+    background: var(--teal-soft);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .callout.orange {
+    border-left-color: var(--orange);
+    background: var(--orange-soft);
+  }
+  .callout.blue {
+    border-left-color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  th {
+    background: var(--navy-mid);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .pill-reject { background: #DCFCE7; color: #166534; }
+  .pill-small { background: #FEF3C7; color: #92400E; }
+
+  /* Figures */
+  .fig-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .fig-box img {
+    max-width: 100%;
+    max-height: 410px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .fig-box.tall img { max-height: 445px; }
+  .fig-box.short img { max-height: 300px; }
+  .fig-cap {
+    font-size: 0.72rem;
+    color: var(--gray);
+    margin-top: 5px;
+    text-align: center;
+  }
+
+  /* Footer / Nav */
+  .slide-foot {
+    position: absolute;
+    bottom: 10px;
+    left: 44px;
+    right: 44px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #94A3B8;
+  }
+  .cover .slide-foot { color: rgba(255,255,255,0.55); left: 64px; right: 64px; }
+
+  .controls {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #CBD5E1;
+    font-size: 0.84rem;
+  }
+  .controls button {
+    background: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid #334155;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .controls button:hover:not(:disabled) { background: var(--teal); border-color: var(--teal); }
+  .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .progress {
+    width: 180px;
+    height: 6px;
+    background: #1E293B;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress > div {
+    height: 100%;
+    background: var(--teal);
+    transition: width 0.2s ease;
+  }
+
+  /* Print */
+  @media print {
+    body { background: #fff; height: auto; overflow: visible; }
+    .controls { display: none; }
+    .stage { display: block; padding: 0; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      height: 100vh;
+      max-height: none;
+      max-width: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div class="badge">CADT · Statistical Data Analysis · Team 01 (kohyal genl)</div>
+    <h1>Objective 2: Differences in Food Prices &amp; Wage Burden in Cambodia</h1>
+    <p class="subtitle">
+      Comparing living-expense food prices and food-to-wage burdens across
+      <strong>regions</strong> (Phnom Penh vs. provinces), <strong>price types</strong>
+      (Retail vs. Wholesale), and <strong>food categories</strong> (2020–2026).
+    </p>
+    <div class="meta">
+      <div><strong>Research Question</strong>RQ2 — Group &amp; Burden Differences</div>
+      <div><strong>Data Source</strong>WFP / MAFF market prices (84,184 clean rows)</div>
+      <div><strong>Significance Level</strong>α = 0.05 (Non-parametric tests)</div>
+      <div><strong>Team</strong>Leng Layhok · Kong Sophea · Keo Kimhong</div>
+    </div>
+    <div class="slide-foot"><span>Objective 2 Presentation</span><span>Slide 1 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 2: RQ2 & DATA SCOPE -->
+  <section class="slide">
+    <div class="eyebrow">Scope &amp; Data Hygiene</div>
+    <h2>Research Question 2 &amp; Clean Analysis Dataset</h2>
+    <div class="content">
+      <div class="callout blue">
+        <strong>RQ2:</strong> Do food prices and food-to-wage burdens differ by
+        <strong>region</strong> (Phnom Penh vs. provinces),
+        <strong>price type</strong> (Retail vs. Wholesale), and
+        <strong>food category</strong>?
+        <em>(Food proxy = 44.8% of the Phnom Penh CPI basket.)</em>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi"><div class="val">90,820</div><div class="lbl">Raw rows loaded</div></div>
+        <div class="kpi orange"><div class="val">−21</div><div class="lbl">Suspect rows dropped</div></div>
+        <div class="kpi blue"><div class="val">84,184</div><div class="lbl">Clean 2020–2026 rows</div></div>
+        <div class="kpi"><div class="val">0</div><div class="lbl">Missing price_khr</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Unit Audit (Never Mix Units)</h3>
+          <table>
+            <thead><tr><th>Unit</th><th class="num">Rows</th><th>Categories</th></tr></thead>
+            <tbody>
+              <tr><td><code>kg</code></td><td class="num">72,240</td><td>5 categories (primary test)</td></tr>
+              <tr><td><code>L</code></td><td class="num">5,599</td><td>3 categories (separate test)</td></tr>
+              <tr><td><code>piece</code></td><td class="num">6,345</td><td>Eggs only (excluded from kg/L tests)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card teal">
+          <h3>Key Hygiene Rules Applied</h3>
+          <ul>
+            <li>Read only from <code>data/cleaned/market_prices.csv</code></li>
+            <li>Filtered to <strong>2020–2026</strong> for regional comparability</li>
+            <li>Kept statistical outliers (<code>2,338</code> rows, 2.78%) in tests</li>
+            <li><strong>Never</strong> average <code>kg</code>, <code>L</code>, and <code>piece</code> together</li>
+            <li>Did <strong>not</strong> test <code>burden_tier</code> vs. <code>price_type</code> or <code>category</code> (flat by construction)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: data/cleaned/market_prices.csv (2020-01 to 2026-09)</span><span>Slide 2 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 3: METHODOLOGY -->
+  <section class="slide">
+    <div class="eyebrow">Analysis Plan</div>
+    <h2>Why Non-Parametric Tests? (Assumption Checks)</h2>
+    <div class="content">
+      <p>Every subset failed normality (Shapiro–Wilk / Jarque–Bera + Q–Q plots) and multi-group comparisons also failed equal variances (Levene's test, SD ratio &gt; 2×). Following the Lecture 04–06 decision tree, we used <strong>non-parametric tests with effect sizes</strong> throughout.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Comparison</th>
+            <th>Assumption Result</th>
+            <th>Primary Test</th>
+            <th>Effect Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Part 1: Region</strong></td>
+            <td>Phnom Penh vs. Provincial<br><span style="color:#64748B;font-size:0.78rem;">k = 30 Retail, k = 33 Wholesale items</span></td>
+            <td>Shapiro–Wilk rejected<br><span style="color:#64748B;font-size:0.78rem;">Retail p=5.4×10⁻⁴, Whl p=1.1×10⁻³</span></td>
+            <td>Wilcoxon signed-rank<br><span style="color:#64748B;font-size:0.78rem;">(+ t-test cross-check)</span></td>
+            <td>Matched <em>r</em></td>
+          </tr>
+          <tr>
+            <td><strong>Part 2: Price Type</strong></td>
+            <td>Retail vs. Wholesale<br><span style="color:#64748B;font-size:0.78rem;">41,759 exact (date, market, item) pairs</span></td>
+            <td>Normality rejected<br><span style="color:#64748B;font-size:0.78rem;">Shapiro + Jarque–Bera + Q–Q</span></td>
+            <td>Wilcoxon signed-rank<br><span style="color:#64748B;font-size:0.78rem;">(+ paired t cross-check)</span></td>
+            <td>Matched <em>r</em></td>
+          </tr>
+          <tr>
+            <td><strong>Part 3: Category</strong></td>
+            <td>5 <code>kg</code> &amp; 3 <code>L</code> categories<br><span style="color:#64748B;font-size:0.78rem;">N = 72,240 (kg) · N = 5,599 (L)</span></td>
+            <td>Non-normal + unequal var<br><span style="color:#64748B;font-size:0.78rem;">SD ratio: 17.5× (kg), 4.5× (L)</span></td>
+            <td>Kruskal–Wallis + Dunn<br><span style="color:#64748B;font-size:0.78rem;">(Bonferroni adjusted)</span></td>
+            <td>Epsilon² (ε²)</td>
+          </tr>
+          <tr>
+            <td><strong>Part 4: Wage Burden</strong></td>
+            <td><code>burden_tier</code> × Region / Province / Year<br><span style="color:#64748B;font-size:0.78rem;">N = 84,184 rows (2020–2026)</span></td>
+            <td>Expected cell counts ≥ 5<br><span style="color:#64748B;font-size:0.78rem;">(except Kep, n = 4)</span></td>
+            <td>Chi-square independence<br><span style="color:#64748B;font-size:0.78rem;">+ KW on kg pct_daily_min_wage</span></td>
+            <td>Cramér's <em>V</em><br>Epsilon² (ε²)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Large-sample note:</strong> With <code>N &gt; 40,000</code>, even tiny differences yield <code>p &lt; 0.001</code>. We always judge practical importance using <strong>effect sizes</strong> and <strong>median differences</strong>.
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lectures 04–06 decision tree · notebooks/STYLE_GUIDE.md</span><span>Slide 3 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 4: PART 1 - PP VS PROVINCIAL -->
+  <section class="slide">
+    <div class="eyebrow">Part 1 · Regional Comparison</div>
+    <h2>Phnom Penh Prices Are ~8% Higher Than Provinces</h2>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="fig-box tall">
+          <img src="../figures/obj2_s2_pp_vs_prov_diff.png" alt="Retail Price Gap: Phnom Penh vs Provincial" />
+          <div class="fig-cap">Matched retail commodity price gaps: Phnom Penh vs. Provincial markets (2020–2026).</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="kpi"><div class="val">+8.41%</div><div class="lbl">Retail median gap · r = 0.877</div></div>
+          <div class="kpi blue"><div class="val">+7.84%</div><div class="lbl">Wholesale median gap · r = 0.785</div></div>
+          <div class="card">
+            <h3>Matched Wilcoxon Results</h3>
+            <ul>
+              <li><strong>Retail (k = 30):</strong> PP higher in 20/30, lower in 4, tied in 6 (<code>z = 3.76, p = 1.71×10⁻⁴</code>)</li>
+              <li><strong>Wholesale (k = 33):</strong> PP higher in 23/33, lower in 7, tied in 3 (<code>z = 3.75, p = 1.74×10⁻⁴</code>)</li>
+              <li><strong>Biggest PP premiums:</strong> Pumpkin (+60.0%), Tomatoes (+50.0–57.1%), Green papaya (+50.0%)</li>
+              <li><strong>Exception:</strong> Wholesale groundnuts (−5.6%) cheaper in PP</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: part_a_pp_vs_provincial.ipynb · Parametric t-tests agree (d = 0.73–0.76)</span><span>Slide 4 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 5: PART 1B - PROVINCIAL RICE -->
+  <section class="slide">
+    <div class="eyebrow">Part 1 · Deeper Regional Slice</div>
+    <h2>Retail Rice Prices Vary Strongly Across 22 Provinces</h2>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="fig-box tall">
+          <img src="../figures/obj2_s2_rice_by_province.png" alt="Retail Rice Price by Province" />
+          <div class="fig-cap">Retail Rice (mixed, low quality) across 22 provinces with n ≥ 10 (N = 2,210, 2020–2026).</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="kpi"><div class="val">ε² = 0.196</div><div class="lbl">Large provincial effect (H = 432.87)</div></div>
+          <div class="card teal">
+            <h3>Cheapest 3 Provinces (Median)</h3>
+            <ul>
+              <li><strong>Tboung Khmum:</strong> 1,872 KHR/kg</li>
+              <li><strong>Battambang:</strong> 2,000 KHR/kg</li>
+              <li><strong>Kampot:</strong> 2,000 KHR/kg</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <h3>Most Expensive 3 Provinces</h3>
+            <ul>
+              <li><strong>Kratie:</strong> 2,500 KHR/kg</li>
+              <li><strong>Banteay Meanchey:</strong> 2,450 KHR/kg</li>
+              <li><strong>Takeo:</strong> 2,400 KHR/kg</li>
+            </ul>
+          </div>
+          <p style="font-size:0.82rem;color:#64748B;"><strong>p = 1.43×10⁻⁷⁸</strong> — Even for one staple item, location shifts household costs by up to <strong>+33.5%</strong>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: obj2_subproblems_2_3.md · Kruskal–Wallis test on retail rice</span><span>Slide 5 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 6: PART 2 - RETAIL VS WHOLESALE -->
+  <section class="slide">
+    <div class="eyebrow">Part 2 · Price-Type Comparison</div>
+    <h2>Retail Exceeds Wholesale for Every Single Commodity</h2>
+    <div class="content">
+      <div class="grid-4">
+        <div class="kpi"><div class="val">+14.29%</div><div class="lbl">Median markup (IQR 7.3–25.0%)</div></div>
+        <div class="kpi blue"><div class="val">47 / 47</div><div class="lbl">Items sig. higher at Retail</div></div>
+        <div class="kpi orange"><div class="val">+1.61 pp</div><div class="lbl">Median daily wage burden diff.</div></div>
+        <div class="kpi"><div class="val">r = 0.998</div><div class="lbl">Matched rank-biserial effect</div></div>
+      </div>
+
+      <div class="grid-2-wide">
+        <div class="fig-box short">
+          <img src="../figures/part_b_markup_commodities.png" alt="Retail vs Wholesale Markup by Commodity" />
+          <div class="fig-cap">Top &amp; bottom commodities by median paired Retail markup over Wholesale (41,759 exact pairs).</div>
+        </div>
+        <div class="card">
+          <h3>Key Numbers</h3>
+          <ul>
+            <li><strong>Retail &gt; Wholesale:</strong> 92.8% of pairs</li>
+            <li><strong>Equal:</strong> 7.1% · <strong>Lower:</strong> only 0.1%</li>
+            <li><strong>Wilcoxon:</strong> <code>z = 170.62</code>, <code>p &lt; 10⁻³⁰⁰</code></li>
+            <li><strong>Paired <em>t</em> check:</strong> agrees 47/47 (mean +17.53%, +673 KHR, <code>d_z = 0.99</code>)</li>
+            <li>Right-skewness pulls the mean (+17.5%) above the typical median (+14.3%).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: part_b_retail_vs_wholesale.ipynb · Exact (date, market_id, commodity) pairs</span><span>Slide 6 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 7: PART 2B - MARKUP BY CATEGORY -->
+  <section class="slide">
+    <div class="eyebrow">Part 2 · Markup Structure</div>
+    <h2>Perishable Produce Carries the Steepest Retail Markups</h2>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="fig-box tall">
+          <img src="../figures/obj2_s3_markup_by_category.png" alt="Retail Markup by Food Category" />
+          <div class="fig-cap">Median paired Retail vs. Wholesale markup (%) across all 7 food categories (41,759 pairs).</div>
+        </div>
+        <div class="card">
+          <h3>Median Markup by Category</h3>
+          <table>
+            <thead><tr><th>Category</th><th class="num">Pairs</th><th class="num">Median</th></tr></thead>
+            <tbody>
+              <tr><td>Vegetables &amp; fruits</td><td class="num">19,778</td><td class="num"><strong>+21.8%</strong></td></tr>
+              <tr><td>Miscellaneous food</td><td class="num">3,054</td><td class="num">+17.6%</td></tr>
+              <tr><td>Milk &amp; dairy</td><td class="num">363</td><td class="num">+13.3%</td></tr>
+              <tr><td>Pulses &amp; nuts</td><td class="num">1,608</td><td class="num">+9.1%</td></tr>
+              <tr><td>Meat, fish &amp; eggs</td><td class="num">12,606</td><td class="num">+8.7%</td></tr>
+              <tr><td>Cereals &amp; tubers</td><td class="num">2,569</td><td class="num">+7.2%</td></tr>
+              <tr><td>Oil &amp; fats</td><td class="num">1,781</td><td class="num"><strong>+3.2%</strong></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:10px;font-size:0.84rem;color:#475569;">
+            <strong>Why?</strong> Fresh produce spoils fast (e.g., green papaya +42.9%, mango +33.3%), whereas standardized staples (oil +3.2%, rice +6.5%) have tight retail margins.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: obj2_subproblems_2_3.md · Matched retail-wholesale pairs (2020–2026)</span><span>Slide 7 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 8: PART 3 - FOOD CATEGORIES (KG & L) -->
+  <section class="slide">
+    <div class="eyebrow">Part 3 · Food Category Prices</div>
+    <h2>Strong Price Hierarchy Across Categories (kg &amp; L Separate)</h2>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="fig-box tall">
+          <img src="../figures/obj2_s4_category_price_kg.png" alt="Food Prices by Category kg-only" />
+          <div class="fig-cap">Price per kg across 5 kg-measured categories (N = 72,240, 2020–2026).</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card teal">
+            <h3><code>kg</code> Test (5 Categories, N = 72,240)</h3>
+            <p><strong>H = 44,625.85</strong> · <code>p &lt; 10⁻³⁰⁰</code> · <strong>ε² = 0.618 (large)</strong><br>
+            Dunn post-hoc: <strong>10 / 10 pairs significant</strong></p>
+            <ul style="margin-top:6px;font-size:0.84rem;">
+              <li>Meat, fish &amp; eggs: <strong>11,500 KHR/kg</strong></li>
+              <li>Pulses &amp; nuts: <strong>6,500</strong></li>
+              <li>Vegetables &amp; fruits: <strong>3,000</strong></li>
+              <li>Cereals &amp; tubers: <strong>2,066</strong></li>
+              <li>Miscellaneous food: <strong>1,200</strong></li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3><code>L</code> Test (3 Categories, N = 5,599)</h3>
+            <p><strong>H = 2,750.68</strong> · <code>p &lt; 10⁻³⁰⁰</code> · <strong>ε² = 0.491 (large)</strong><br>
+            Dunn post-hoc: <strong>3 / 3 pairs significant</strong></p>
+            <ul style="margin-top:6px;font-size:0.84rem;">
+              <li>Milk &amp; dairy: <strong>12,857 KHR/L</strong></li>
+              <li>Oil &amp; fats: <strong>5,373</strong> · Misc. food: <strong>4,658</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: obj02_part2.ipynb · Combined 2020–2026 clean subset; eggs (piece) excluded</span><span>Slide 8 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 9: PART 4 - FOOD-TO-WAGE BURDEN -->
+  <section class="slide">
+    <div class="eyebrow">Part 4 · Food-to-Wage Burden</div>
+    <h2>Protein &amp; Dairy Consume the Largest Share of Daily Wage</h2>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="fig-box tall">
+          <img src="../figures/obj2_s4_category_pct_wage.png" alt="Wage Burden by Category" />
+          <div class="fig-cap">Median % of daily minimum wage per reported unit across all 7 categories (2020–2026).</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <h3>Kruskal–Wallis on <code>pct_daily_min_wage</code> (kg-only)</h3>
+            <p style="font-size:0.86rem;">Nearly identical large effect sizes as <code>price_khr</code>:</p>
+            <ul style="margin-top:4px;font-size:0.85rem;">
+              <li><strong>Retail:</strong> ε² = <strong>0.632</strong> (<code>p &lt; 10⁻³⁰⁰</code>)</li>
+              <li><strong>Wholesale:</strong> ε² = <strong>0.620</strong> (<code>p &lt; 10⁻³⁰⁰</code>)</li>
+              <li><strong>Combined:</strong> ε² = <strong>0.622</strong> (<code>p &lt; 10⁻³⁰⁰</code>)</li>
+            </ul>
+          </div>
+          <div class="callout orange">
+            <strong>Unit caveat (mixed units above):</strong> Ranks <strong>1 reported unit</strong> per category (e.g., 1 L milk = 40.2% of daily wage vs. 1 kg cereals = 6.8% vs. 1 egg), <em>not</em> an equal household consumption basket.
+          </div>
+          <div class="card">
+            <h3>Top Burdens (Descriptive, per Unit)</h3>
+            <p style="font-size:0.84rem;">Milk &amp; dairy (<strong>40.2%</strong>) · Meat, fish &amp; eggs (<strong>27.2%</strong>) · Pulses &amp; nuts (<strong>20.2%</strong>) · Oil &amp; fats (<strong>17.0%</strong>) · Veg &amp; fruits (<strong>9.4%</strong>) · Cereals (<strong>6.8%</strong>)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: obj2_subproblems_4_5.md · Daily min. wage benchmark from MLVT</span><span>Slide 9 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 10: PART 4B - BURDEN TIER CHI-SQUARE -->
+  <section class="slide">
+    <div class="eyebrow">Part 4 · Burden Tier Associations (Chi-Square)</div>
+    <h2>Province &amp; Year Explain Burden Better Than PP vs. Provincial</h2>
+    <div class="content">
+      <div class="grid-2">
+        <div class="fig-box short">
+          <img src="../figures/obj2_s5_burden_by_region_group.png" alt="Burden Tier by Region Group" />
+          <div class="fig-cap">Region group: χ²=122.24, p=2.86×10⁻²⁷, <strong>V=0.038 (negligible)</strong></div>
+        </div>
+        <div class="fig-box short">
+          <img src="../figures/obj2_s5_burden_by_year.png" alt="Burden Tier by Year" />
+          <div class="fig-cap">Year (2020–26): χ²=1,212.74, p=3.12×10⁻²⁵², <strong>V=0.085 (small)</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Phnom Penh vs. Provincial</h3>
+          <p style="font-size:0.84rem;">PP has more <strong>High-burden</strong> rows (<strong>39.1%</strong> vs. 32.0%) and fewer Low (25.2% vs. 34.7%), though overall <strong>V = 0.038</strong> is negligible.</p>
+        </div>
+        <div class="card orange">
+          <h3>Across Provinces (V = 0.165)</h3>
+          <p style="font-size:0.84rem;">Stronger gap! Highest High-burden: <strong>Koh Kong (64.8%)</strong>, Mondulkiri (53.0%). Lowest*: <strong>Tboung Khmum (13.4%)</strong>. <em>(*Excl. Kep, n=4)</em></p>
+        </div>
+        <div class="card teal">
+          <h3>2022 Spike → 2026 Relief</h3>
+          <p style="font-size:0.84rem;">High-burden share spiked to <strong>40.7% in 2022</strong>, then steadily fell to <strong>25.6% in 2026</strong> (Low rose to 47.2%).</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: obj2_subproblems_4_5.md · Chi-square tests of independence (N = 84,184)</span><span>Slide 10 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 11: MASTER SUMMARY TABLE -->
+  <section class="slide">
+    <div class="eyebrow">Summary of All Objective 2 Tests</div>
+    <h2>Master Inferential Results Table (α = 0.05)</h2>
+    <div class="content">
+      <table>
+        <thead>
+          <tr>
+            <th>Research Question / Sub-Analysis</th>
+            <th>Test</th>
+            <th>Statistic</th>
+            <th>p-value</th>
+            <th>Effect Size</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>RQ2a: PP vs. Provincial — Retail (k=30)</td>
+            <td>Wilcoxon signed-rank</td>
+            <td>z = 3.76 (med +8.41%)</td>
+            <td>1.71×10⁻⁴</td>
+            <td><strong>r = 0.877</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2a: PP vs. Provincial — Wholesale (k=33)</td>
+            <td>Wilcoxon signed-rank</td>
+            <td>z = 3.75 (med +7.84%)</td>
+            <td>1.74×10⁻⁴</td>
+            <td><strong>r = 0.785</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2a: Retail rice across 22 provinces</td>
+            <td>Kruskal–Wallis</td>
+            <td>H = 432.87 (df=21)</td>
+            <td>1.43×10⁻⁷⁸</td>
+            <td><strong>ε² = 0.196</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2b: Retail vs. Wholesale (41,759 pairs)</td>
+            <td>Wilcoxon signed-rank</td>
+            <td>z = 170.62 (med +14.29%)</td>
+            <td>&lt; 10⁻³⁰⁰</td>
+            <td><strong>r = 0.998</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2c: Food categories — price/kg (5 groups)</td>
+            <td>Kruskal–Wallis + Dunn</td>
+            <td>H = 44,625.85 (df=4)</td>
+            <td>&lt; 10⁻³⁰⁰</td>
+            <td><strong>ε² = 0.618</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2c: Food categories — price/L (3 groups)</td>
+            <td>Kruskal–Wallis + Dunn</td>
+            <td>H = 2,750.68 (df=2)</td>
+            <td>&lt; 10⁻³⁰⁰</td>
+            <td><strong>ε² = 0.491</strong> (large)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2d: Burden tier × region_group</td>
+            <td>Chi-square independence</td>
+            <td>χ² = 122.24 (df=2)</td>
+            <td>2.86×10⁻²⁷</td>
+            <td>V = 0.038 (negl.)</td>
+            <td><span class="pill pill-small">Reject (tiny)</span></td>
+          </tr>
+          <tr>
+            <td>RQ2d: Burden tier × province (25)</td>
+            <td>Chi-square independence</td>
+            <td>χ² = 4,562.92 (df=48)</td>
+            <td>&lt; 10⁻³⁰⁰</td>
+            <td>V = 0.165 (small)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+          <tr>
+            <td>RQ2d: Burden tier × year (2020–26)</td>
+            <td>Chi-square independence</td>
+            <td>χ² = 1,212.74 (df=12)</td>
+            <td>3.12×10⁻²⁵²</td>
+            <td>V = 0.085 (small)</td>
+            <td><span class="pill pill-reject">Reject H₀</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>Format aligned with notebooks/STYLE_GUIDE.md summary table</span><span>Slide 11 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 12: CONCLUSION & LIMITATIONS -->
+  <section class="slide">
+    <div class="eyebrow">Takeaways &amp; Limitations</div>
+    <h2>Conclusion: Yes — Food Prices &amp; Burdens Differ Significantly</h2>
+    <div class="content">
+      <div class="grid-3">
+        <div class="card teal">
+          <h3>1. Where You Buy Matters</h3>
+          <p>Phnom Penh is roughly <strong>~8% more expensive</strong> (median) than provinces, and remote provinces like Koh Kong face far more high-burden months (<strong>64.8%</strong> vs. 13.4% in Tboung Khmum).</p>
+        </div>
+        <div class="card blue">
+          <h3>2. Market Tier Matters</h3>
+          <p>Retail costs <strong>+14.3% more</strong> than Wholesale (47/47 items, <strong>+1.61 pp</strong> of daily wage burden), led by perishable produce (+21.8%) rather than staples like oil (+3.2%).</p>
+        </div>
+        <div class="card orange">
+          <h3>3. What You Buy Matters</h3>
+          <p>Food category drives the widest gap (<strong>ε² = 0.62 kg / 0.49 L</strong>): protein and dairy cost far more—and take a much larger share of daily pay—than cereals and tubers.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Key Limitations to Note in the Final Report</h3>
+        <ul>
+          <li><strong>Food-only proxy:</strong> Covers 44.8% of the Phnom Penh CPI basket (no housing, utilities, transport, or healthcare).</li>
+          <li><strong>Unbalanced regional sample:</strong> Phnom Penh has <strong>2,913 rows (3.5%)</strong> vs. 81,271 Provincial (96.5%), and lacks 2025 data.</li>
+          <li><strong>Mixed-unit &amp; within-category caveats:</strong> Eggs (<code>piece</code>) excluded from kg/L tests; <code>miscellaneous food</code> mixes salt with fermented fish paste; mixed-unit wage-burden table is per single unit, not a household basket.</li>
+          <li><strong>Repeated observations:</strong> Monthly prices from the same markets are not strictly independent; large N makes even small differences statistically significant — prioritize effect sizes and medians.</li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <strong>Next step (Objective 3):</strong> Test whether Cambodian statutory minimum wage increases kept pace with inflation and food price trends over time.
+      </div>
+    </div>
+    <div class="slide-foot"><span>Team 01 (kohyal genl) · Objective 2 Complete</span><span>Slide 12 / 12</span></div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button id="prevBtn" onclick="go(-1)">← Prev</button>
+  <div class="progress"><div id="bar"></div></div>
+  <span id="counter">1 / 12</span>
+  <button id="nextBtn" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === slides.length - 1;
+    document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+    document.getElementById('bar').style.width = `${((idx + 1) / slides.length) * 100}%`;
+  }
+
+  function go(delta) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx + delta));
+    render();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') { idx = 0; render(); }
+    if (e.key === 'End') { idx = slides.length - 1; render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

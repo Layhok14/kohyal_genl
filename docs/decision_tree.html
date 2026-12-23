@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Statistical Hypothesis Test Decision Tree (Lectures 04–06)</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --teal: #0F7C80;
+    --teal-soft: #E8F4F4;
+    --amber: #E07A2C;
+    --red: #C94A3D;
+    --slate: #475569;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: #1F2937;
+    padding: 24px 18px 46px;
+  }
+
+  .wrap { max-width: 1320px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(90deg, var(--navy), var(--teal));
+    color: white;
+    padding: 20px 26px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  header p { font-size: 0.88rem; opacity: 0.92; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toolbar button {
+    background: rgba(255,255,255,0.16);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .toolbar button:hover { background: rgba(255,255,255,0.28); }
+  .toolbar button.active { background: white; color: var(--navy); }
+
+  .tree { display: flex; flex-direction: column; align-items: center; }
+
+  .node {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .node .tag {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--teal);
+    margin-bottom: 3px;
+  }
+  .node .title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.22;
+  }
+  .node .sub {
+    font-size: 0.74rem;
+    color: var(--slate);
+    margin-top: 3px;
+    line-height: 1.32;
+  }
+
+  .node.root {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+    min-width: 360px;
+    padding: 14px 24px;
+  }
+  .node.root .tag { color: #7EE2E6; }
+  .node.root .title { color: white; font-size: 1.08rem; }
+  .node.root .sub { color: #CBD5E1; }
+
+  .node.question { background: #F8FAFC; border-color: var(--navy); }
+  .node.leaf.param { background: #EFF6FF; border-color: #93C5FD; }
+  .node.leaf.nonparam { background: var(--teal-soft); border-color: #5EEAD4; }
+  .node.leaf.cat { background: #F5F3FF; border-color: #C4B5FD; }
+  .node.leaf.winner {
+    background: var(--teal);
+    color: white;
+    border-color: var(--navy);
+    box-shadow: 0 8px 20px rgba(15, 124, 128, 0.28);
+  }
+  .node.leaf.winner .tag { color: #CCFBF1; }
+  .node.leaf.winner .title { color: white; }
+  .node.leaf.winner .sub { color: #E6FFFA; }
+
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .badge.a { background: var(--red); color: white; }
+  .badge.b { background: var(--amber); color: white; }
+
+  .vline {
+    width: 2.5px;
+    height: 16px;
+    background: #94A3B8;
+    margin: 0 auto;
+    position: relative;
+  }
+  .vline.short { height: 11px; }
+  .vline.arrow::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #94A3B8;
+  }
+
+  .edge-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: #E2E8F0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin: 2px auto;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .hbar-wrap { width: 100%; position: relative; height: 10px; }
+  .hbar { position: absolute; top: 0; height: 2.5px; background: #94A3B8; }
+
+  .row-top {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    gap: 18px;
+    width: 100%;
+    align-items: start;
+  }
+
+  .row-groups {
+    display: grid;
+    grid-template-columns: 1.05fr 2.45fr 0.9fr;
+    gap: 14px;
+    width: 100%;
+    align-items: start;
+  }
+
+  .sub-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    align-items: start;
+  }
+  .sub-2-ind {
+    display: grid;
+    grid-template-columns: 1.48fr 0.95fr;
+    gap: 10px;
+    width: 100%;
+    align-items: start;
+  }
+  .sub-2-z {
+    display: grid;
+    grid-template-columns: 0.72fr 1.38fr;
+    gap: 8px;
+    width: 100%;
+    align-items: start;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .col > .node { width: 100%; }
+
+  /* Interactive highlights */
+  body.mode-a .node:not(.path-a),
+  body.mode-b .node:not(.path-b) { opacity: 0.24; }
+  body.mode-a .node.path-a {
+    border-color: var(--red) !important;
+    box-shadow: 0 0 0 3px rgba(201,74,61,0.18), 0 6px 16px rgba(201,74,61,0.16);
+  }
+  body.mode-b .node.path-b {
+    border-color: var(--amber) !important;
+    box-shadow: 0 0 0 3px rgba(224,122,44,0.20), 0 6px 16px rgba(224,122,44,0.16);
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .info-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.82rem;
+    line-height: 1.46;
+  }
+  .info-card.a { border-top-color: var(--red); }
+  .info-card.b { border-top-color: var(--amber); }
+  .info-card h3 { font-size: 0.92rem; color: var(--navy); margin-bottom: 6px; }
+  .info-card ul { padding-left: 17px; }
+  .info-card li { margin-bottom: 4px; }
+
+  @media (max-width: 1080px) {
+    .row-top, .row-groups, .sub-2-ind, .sub-2-z, .info-grid { grid-template-columns: 1fr; }
+    .hbar-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Hypothesis Test Decision Tree — Lectures 04–06</h1>
+      <p>Matches <b>Lecture 04 (Slides 19, 23 &amp; 26)</b> word-for-word, plus Lecture 05 (ANOVA) &amp; Lecture 06 (Chi-Square)</p>
+    </div>
+    <div class="toolbar">
+      <button id="btn-all" class="active" onclick="setMode('all')">Show All Paths</button>
+      <button id="btn-a" onclick="setMode('a')">Highlight Part A (PP vs. Prov)</button>
+      <button id="btn-b" onclick="setMode('b')">Highlight Part B (Ret vs. Whl)</button>
+    </div>
+  </header>
+
+  <div class="tree">
+
+    <!-- START -->
+    <div class="node root path-a path-b">
+      <div class="tag">Start Here</div>
+      <div class="title">What is your response variable &amp; research question?</div>
+      <div class="sub">Identify outcome type, number of groups, pairing, variance, and normality</div>
+    </div>
+
+    <div class="vline short"></div>
+    <div class="hbar-wrap"><div class="hbar" style="left:7%; right:35%;"></div></div>
+
+    <div class="row-top">
+      <!-- CATEGORICAL (Lecture 06) -->
+      <div class="col">
+        <span class="edge-label">Categorical (Lec 06)</span>
+        <div class="vline arrow short"></div>
+        <div class="node leaf cat">
+          <div class="tag">Lecture 06</div>
+          <div class="title">Chi-Square Test of Independence</div>
+          <div class="sub">Effect size: <strong>Cramér's V</strong><br/>Ex: <code>burden_tier</code> vs. <code>region_group</code></div>
+        </div>
+      </div>
+
+      <!-- CONTINUOUS -->
+      <div class="col">
+        <span class="edge-label">Continuous Outcome (e.g., price_khr, pct_diff, diff_khr)</span>
+        <div class="vline arrow short"></div>
+        <div class="node question path-a path-b" style="max-width:440px;">
+          <div class="tag">Step 1 · Number of Groups</div>
+          <div class="title">How many groups are you comparing?</div>
+          <div class="badge-row">
+            <span class="badge a">Part A: 2 groups</span>
+            <span class="badge b">Part B: 2 groups</span>
+          </div>
+        </div>
+
+        <div class="vline short"></div>
+        <div class="hbar-wrap"><div class="hbar" style="left:11%; right:10%;"></div></div>
+
+        <div class="row-groups">
+
+          <!-- 1 GROUP (Lecture 04, Slide 26) -->
+          <div class="col">
+            <span class="edge-label">1 Group (Lec 04, Sl. 26)</span>
+            <div class="vline arrow short"></div>
+            <div class="node question">
+              <div class="tag">Variance Check</div>
+              <div class="title">Is &sigma; known?</div>
+            </div>
+            <div class="vline short"></div>
+            <div class="sub-2-z">
+              <div class="col">
+                <span class="edge-label">Yes</span>
+                <div class="vline arrow short"></div>
+                <div class="node leaf param">
+                  <div class="tag">Param.</div>
+                  <div class="title">One-sample z-test</div>
+                  <div class="sub"><code>norm.sf(z)</code></div>
+                </div>
+              </div>
+              <div class="col">
+                <span class="edge-label">No</span>
+                <div class="vline arrow short"></div>
+                <div class="node question">
+                  <div class="tag">Normality</div>
+                  <div class="title">Normal?</div>
+                  <div class="sub">Shapiro–Wilk</div>
+                </div>
+                <div class="vline short"></div>
+                <div class="sub-2">
+                  <div class="col">
+                    <span class="edge-label">Yes</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node leaf param">
+                      <div class="title">One-sample t-test</div>
+                      <div class="sub"><code>ttest_1samp</code></div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <span class="edge-label">No</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node leaf nonparam">
+                      <div class="title">Wilcoxon signed-rank</div>
+                      <div class="sub">small n</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 GROUPS (Lecture 04, Slides 19 & 23) -->
+          <div class="col">
+            <span class="edge-label">2 Groups (Lec 04, Slides 19 &amp; 23)</span>
+            <div class="vline arrow short"></div>
+            <div class="node question path-a path-b">
+              <div class="tag">Slide 19 · Pairing</div>
+              <div class="title">Are the observations paired?</div>
+              <div class="sub">Same units/item matched twice = <strong>Yes (Paired)</strong></div>
+            </div>
+
+            <div class="vline short"></div>
+            <div class="hbar-wrap"><div class="hbar" style="left:29%; right:19%;"></div></div>
+
+            <div class="sub-2-ind">
+
+              <!-- INDEPENDENT (Slide 19 + 23) -->
+              <div class="col">
+                <span class="edge-label">No · Independent</span>
+                <div class="vline arrow short"></div>
+                <div class="node question">
+                  <div class="tag">Slide 19</div>
+                  <div class="title">Are &sigma;<sub>1</sub>, &sigma;<sub>2</sub> known?</div>
+                </div>
+                <div class="vline short"></div>
+                <div class="sub-2-z">
+                  <div class="col">
+                    <span class="edge-label">Yes</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node leaf param">
+                      <div class="tag">Param.</div>
+                      <div class="title">Two-sample z-test</div>
+                      <div class="sub"><code>norm.sf(z)</code></div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <span class="edge-label">No</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node question">
+                      <div class="tag">Slide 23 · Normality</div>
+                      <div class="title">Normality OK?</div>
+                      <div class="sub">Shapiro–Wilk / Q–Q</div>
+                    </div>
+                    <div class="vline short"></div>
+                    <div class="sub-2">
+                      <div class="col">
+                        <span class="edge-label">No (small n)</span>
+                        <div class="vline arrow short"></div>
+                        <div class="node leaf nonparam">
+                          <div class="tag">Non-Param.</div>
+                          <div class="title">Mann–Whitney U</div>
+                          <div class="sub">Effect: <em>r<sub>rb</sub></em></div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <span class="edge-label">Yes</span>
+                        <div class="vline arrow short"></div>
+                        <div class="node question">
+                          <div class="tag">Slide 19 &amp; 23</div>
+                          <div class="title">Equal variances?</div>
+                          <div class="sub">Levene's test</div>
+                        </div>
+                        <div class="vline short"></div>
+                        <div class="sub-2">
+                          <div class="col">
+                            <span class="edge-label">Yes</span>
+                            <div class="vline arrow short"></div>
+                            <div class="node leaf param">
+                              <div class="title">Pooled t-test</div>
+                              <div class="sub">df=n<sub>1</sub>+n<sub>2</sub>−2</div>
+                            </div>
+                          </div>
+                          <div class="col">
+                            <span class="edge-label">No / unsure</span>
+                            <div class="vline arrow short"></div>
+                            <div class="node leaf param">
+                              <div class="title">Welch t-test</div>
+                              <div class="sub">safe default</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PAIRED (Slide 19 + 23) — PART A & PART B -->
+              <div class="col">
+                <span class="edge-label">Yes · Paired ✓</span>
+                <div class="vline arrow short"></div>
+                <div class="node question path-a path-b">
+                  <div class="tag">Slide 23 · Normality</div>
+                  <div class="title">Differences d<sub>i</sub> normal?</div>
+                  <div class="sub">Shapiro–Wilk, JB &amp; Q–Q<br/><strong>Rejected in A &amp; B!</strong></div>
+                </div>
+                <div class="vline short"></div>
+                <div class="sub-2">
+                  <div class="col">
+                    <span class="edge-label">Yes</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node leaf param path-a path-b">
+                      <div class="tag">Cross-Check</div>
+                      <div class="title">Paired t-test</div>
+                      <div class="sub"><code>ttest_rel</code> / 1-sample t on d<sub>i</sub></div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <span class="edge-label">No ✓</span>
+                    <div class="vline arrow short"></div>
+                    <div class="node leaf winner path-a path-b">
+                      <div class="tag">Primary Test</div>
+                      <div class="title">Wilcoxon Signed-Rank</div>
+                      <div class="sub">Effect: matched <em>r</em></div>
+                      <div class="badge-row">
+                        <span class="badge a">Part A</span>
+                        <span class="badge b">Part B</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 3+ GROUPS (Lecture 05) -->
+          <div class="col">
+            <span class="edge-label">3+ Groups (Lec 05)</span>
+            <div class="vline arrow short"></div>
+            <div class="node question">
+              <div class="tag">Normality</div>
+              <div class="title">Normal?</div>
+              <div class="sub">Shapiro–Wilk / Q–Q</div>
+            </div>
+            <div class="vline short"></div>
+            <div class="sub-2">
+              <div class="col">
+                <span class="edge-label">Yes</span>
+                <div class="vline arrow short"></div>
+                <div class="node leaf param">
+                  <div class="tag">Lecture 05</div>
+                  <div class="title">One-Way ANOVA</div>
+                  <div class="sub">Post-hoc: Tukey HSD</div>
+                </div>
+              </div>
+              <div class="col">
+                <span class="edge-label">No</span>
+                <div class="vline arrow short"></div>
+                <div class="node leaf nonparam">
+                  <div class="tag">Non-Param.</div>
+                  <div class="title">Kruskal–Wallis</div>
+                  <div class="sub">Post-hoc: Dunn</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reference Cards -->
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Assumption Checks (Lecture 04, Slide 23)</h3>
+      <ul>
+        <li><strong>Independence:</strong> random samples; unrelated groups or properly paired.</li>
+        <li><strong>Normality:</strong> Shapiro–Wilk (<code>n ≤ 5,000</code>) + Q–Q plot; Jarque–Bera for large <code>n &gt; 5,000</code>.</li>
+        <li><strong>Equal variances (pooled <em>t</em> only):</strong> Levene's test — if unsure, use <strong>Welch's <em>t</em>-test</strong>.</li>
+      </ul>
+    </div>
+    <div class="info-card a">
+      <h3>Part A Path (PP vs. Provincial)</h3>
+      <ul>
+        <li><strong>2 groups, paired</strong> by <code>commodity</code> inside each tier (unit-free <code>pct_diff</code>: 30 Retail, 33 Wholesale).</li>
+        <li><strong>Normality rejected:</strong> Retail <em>p</em>=5.41e-04, Whl <em>p</em>=1.07e-03.</li>
+        <li><strong>Result:</strong> Wilcoxon rejects H<sub>0</sub> — PP <strong>+8.41%</strong> Retail (<em>r</em>=0.877), <strong>+7.84%</strong> Whl (<em>r</em>=0.785). One-sample <em>t</em> agrees.</li>
+      </ul>
+    </div>
+    <div class="info-card b">
+      <h3>Part B Path (Retail vs. Wholesale)</h3>
+      <ul>
+        <li><strong>2 groups, paired</strong> on exact <code>(date, market_id, commodity)</code> (41,759 pairs, 47 commodities).</li>
+        <li><strong>Normality rejected:</strong> SW <em>p</em>=7.00e-38, JB <em>p</em>&lt;1e-300.</li>
+        <li><strong>Result:</strong> Wilcoxon rejects H<sub>0</sub> — <strong>+14.29%</strong> median markup (<em>z</em>=170.62, <em>r</em>=0.9977, 47/47 sig.). Paired <em>t</em> agrees.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function setMode(mode) {
+    document.body.classList.remove('mode-a', 'mode-b');
+    document.querySelectorAll('.toolbar button').forEach(b => b.classList.remove('active'));
+    if (mode === 'a') {
+      document.body.classList.add('mode-a');
+      document.getElementById('btn-a').classList.add('active');
+    } else if (mode === 'b') {
+      document.body.classList.add('mode-b');
+      document.getElementById('btn-b').classList.add('active');
+    } else {
+      document.getElementById('btn-all').classList.add('active');
+    }
+  }
+</script>
+</body>
+</html>
