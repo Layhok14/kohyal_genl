@@ -14,7 +14,7 @@ We test whether Cambodian household purchasing power keeps up with inflation by 
 
 ## Research questions
 1. **Trends:** How have living-expense prices/indices (food, fuel/transport, housing/utilities, health) changed over time?
-2. **Differences:** Do prices and expense-to-wage burdens differ by region (Phnom Penh vs. provinces), price type (Retail vs. Wholesale), and expense category?
+2. **Differences:** Do food prices and food-to-wage burdens differ by region (Phnom Penh vs. provinces), price type (Retail vs. Wholesale), and food category? *(Food proxy = 44.8% of Phnom Penh CPI basket; non-food CPI indices are covered in RQ1.)*
 3. **Purchasing power:** Do wage increases keep up with inflation, or do prices grow faster than pay?
 
 ## Data sources
