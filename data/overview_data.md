@@ -1,18 +1,20 @@
 # Data Overview
 
-This file explains the 3 clean files in `data/cleaned/`. **Use these files for all analysis.**
+This file explains the 4 clean files in `data/cleaned/`. **Use these files for all analysis.**
 
 | File | One row is | Rows | Columns | Period |
 |---|---|---:|---:|---|
-| `market_prices.csv` | one product, in one market, in one month, retail or wholesale | 90,820 | 26 | Jan 2003 to Sep 2026 |
-| `informal_wages.csv` | one market in one month | 1,477 | 13 | Apr 2013 to Feb 2020 |
-| `monthly_master.csv` | one month | 246 | 28 | Jan 2006 to Jun 2026 |
+| `market_prices.csv` | one product, in one market, in one month, retail or wholesale | 90,820 | 24 | Jan 2003 to Sep 2026 |
+| `informal_wages.csv` | one market in one month | 1,477 | 11 | Apr 2013 to Feb 2020 |
+| `min_wage.csv` | one month | 252 | 10 | Jan 2006 to Dec 2026 |
+| `monthly_master.csv` | one month | 246 | 26 | Jan 2006 to Jun 2026 |
 
 **Which file should I use?**
 
 - Compare products, provinces, or retail and wholesale: `market_prices.csv`
 - Look at the pay of informal workers by market: `informal_wages.csv`
-- Look at trends over time, or wages against prices: `monthly_master.csv`
+- Look up statutory minimum wage by month (merge on `date`): `min_wage.csv`
+- Look at trends over time, or wages against prices: `monthly_master.csv` (join `min_wage.csv` on `date` for nominal minimum wage values)
 
 ---
 
@@ -42,15 +44,13 @@ Food prices from 86 markets in 25 provinces, for 49 products in 7 food groups.
 | `price_usd_raw` | The original price in US dollars. |
 | `price_khr` | **The price in riel for one standard unit.** |
 | `price_usd` | **The price in US dollars for one standard unit.** |
-| `min_wage_base_usd` | The minimum wage per month in US dollars. |
-| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
 | `pct_daily_min_wage` | The price as a % of one day's minimum wage. |
 | `burden_tier` | Low, Moderate or High, compared with the same product and price type. |
 | `is_outlier` | True if the price is unusual for its product, price type and year. |
 | `is_suspect` | True if the price is probably a typing error (21 rows). |
 
 **Missing values:** 308 rows from 2003 to 2005 have no minimum wage, because we have no source before 2006.
-This affects `min_wage_base_usd`, `daily_min_wage_usd`, `pct_daily_min_wage` and `burden_tier`.
+This affects `pct_daily_min_wage` and `burden_tier`. Join `min_wage.csv` on `date` if you need the monthly or daily minimum wage.
 
 **Before you use it:**
 
@@ -77,16 +77,35 @@ Daily pay from 42 markets in 25 provinces.
 | `price_flag` | The WFP label. Here it is always "actual". |
 | `daily_wage_khr` | **The pay for one day in riel.** |
 | `daily_wage_usd` | **The pay for one day in US dollars.** |
-| `min_wage_base_usd` | The minimum wage per month in US dollars. |
-| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
 
-**Missing values:** none.
+**Missing values:** none. Join `min_wage.csv` on `date` to compare against the statutory minimum wage.
 
 ---
 
-## 3. `monthly_master.csv`: CPI, wages and main prices by month
+## 3. `min_wage.csv`: monthly statutory minimum wage
 
-This file joins everything by month.
+Monthly minimum wage benchmarks from Jan 2006 to Dec 2026 (from `processed/mlvt_minimum_wage_monthly.csv`). Join to the other tables on `date`.
+
+| Column | What it means |
+|---|---|
+| `date` | The month, written as its first day. |
+| `year` | The year. |
+| `month` | The month number (1–12). |
+| `min_wage_base_usd` | **The minimum wage per month in US dollars.** |
+| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
+| `mandatory_allowances_usd` | Mandatory allowances per month in US dollars. |
+| `min_wage_with_allowances_usd` | Base minimum wage plus mandatory allowances. |
+| `wage_index_2006_100` | Wage index (2006 = 100). |
+| `wage_yoy_pct` | Year-over-year change in minimum wage, in %. |
+| `effective_prakas_note` | Reference note for the effective MLVT Prakas. |
+
+**Missing values:** 12 rows in 2006 have no `wage_yoy_pct` (no prior year).
+
+---
+
+## 4. `monthly_master.csv`: CPI and main prices by month
+
+This file joins CPI, key prices, and derived wage ratios by month. Join `min_wage.csv` on `date` for nominal minimum wage amounts.
 
 | Column | What it means |
 |---|---|
@@ -104,8 +123,6 @@ This file joins everything by month.
 | `cpi_education` | CPI for education. |
 | `cpi_restaurants` | CPI for restaurants. |
 | `cpi_miscellaneous` | CPI for other goods and services. |
-| `min_wage_base_usd` | **The minimum wage per month in US dollars.** |
-| `daily_min_wage_usd` | The minimum wage per day (month / 26). |
 | `inflation_yoy_pct` | How much all prices changed from one year before, in %. |
 | `food_inflation_yoy_pct` | How much food prices changed from one year before, in %. |
 | `wage_yoy_pct` | How much the minimum wage changed from one year before, in %. |
@@ -142,7 +159,7 @@ We left these empty. We did not make up values.
 
 ## Where the clean data comes from
 
-`notebooks/friend_data_qc_eda.ipynb` makes the 3 files.
+`notebooks/friend_data_qc_eda.ipynb` makes the 4 files.
 
 | Source | Used for | File |
 |---|---|---|
