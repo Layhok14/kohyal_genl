@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Part A &amp; Part B — Statistical Hypothesis Testing (Team 01)</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --teal: #0F7C80;
+    --teal-soft: #E8F4F4;
+    --red: #C94A3D;
+    --red-soft: #FCECEB;
+    --amber: #E07A2C;
+    --amber-soft: #FDF1E7;
+    --blue: #2B6CB0;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0F172A;
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 24px 10px;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1180px;
+    height: calc(100vh - 82px);
+    max-height: 700px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    padding: 36px 46px 30px;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide.active { display: flex; animation: fadeIn 0.22s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Slide Header */
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+
+  h2 {
+    font-size: 1.85rem;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 18px;
+    border-bottom: 3px solid var(--teal-soft);
+    padding-bottom: 10px;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  p, li { font-size: 0.96rem; line-height: 1.48; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* Cover Slide */
+  .cover {
+    background: linear-gradient(135deg, #1B2A4A 0%, #154C66 55%, #0F7C80 100%);
+    color: white;
+    justify-content: center;
+    padding: 54px 68px;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 22px;
+    width: fit-content;
+  }
+  .cover h1 {
+    font-size: 2.7rem;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    font-weight: 800;
+  }
+  .cover .subtitle {
+    font-size: 1.2rem;
+    opacity: 0.92;
+    max-width: 780px;
+    line-height: 1.5;
+    margin-bottom: 36px;
+  }
+  .cover .meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.25);
+    padding-top: 20px;
+    font-size: 0.92rem;
+    opacity: 0.9;
+  }
+  .cover .meta strong { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.72; margin-bottom: 3px; }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+  .grid-2-wide-right { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 22px; align-items: center; }
+  .grid-2-wide-left { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 22px; align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card.teal { background: var(--teal-soft); border-color: #B6DCDE; }
+  .card.red { background: var(--red-soft); border-color: #F0C4C0; }
+  .card.amber { background: var(--amber-soft); border-color: #F2D1B4; }
+  .card.navy { background: var(--navy); color: white; border-color: var(--navy); }
+  .card.navy h3 { color: #A7E1E3; }
+
+  .stat-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+  .callout {
+    border-left: 5px solid var(--teal);
+    background: var(--teal-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.94rem;
+  }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+
+  /* Decision Tree Flow */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .flow-step {
+    flex: 1;
+    background: var(--bg);
+    border: 2px solid #D1DCE5;
+    border-radius: 10px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flow-step.result {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+  .flow-step .step-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .flow-step.result .step-num { color: #7EE2E6; }
+  .flow-step .q { font-size: 0.98rem; font-weight: 700; margin-bottom: 8px; color: var(--navy); }
+  .flow-step.result .q { color: white; font-size: 1.08rem; }
+  .flow-step .ans {
+    font-size: 0.85rem;
+    background: white;
+    border-radius: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--teal);
+    margin-top: 8px;
+  }
+  .flow-step.result .ans {
+    background: rgba(255,255,255,0.12);
+    border-left-color: #7EE2E6;
+    color: #F1F5F9;
+  }
+  .arrow {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--teal);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  th {
+    background: var(--navy);
+    color: white;
+    text-align: left;
+    padding: 9px 11px;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .pill.fail { background: var(--red-soft); color: var(--red); }
+  .pill.ok { background: var(--teal-soft); color: var(--teal); }
+
+  /* Figures */
+  .fig-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .fig-box img {
+    max-width: 100%;
+    max-height: 390px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .fig-box.tall img { max-height: 445px; }
+  .fig-cap { font-size: 0.78rem; color: var(--muted); margin-top: 6px; text-align: center; }
+
+  .formula {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  .small-note { font-size: 0.82rem; color: var(--muted); }
+
+  /* Footer controls */
+  .controls {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    color: #CBD5E1;
+    font-size: 0.85rem;
+  }
+  .progress-wrap {
+    flex: 1;
+    max-width: 420px;
+    height: 6px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0 20px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: #14B8A6;
+    width: 10%;
+    transition: width 0.25s ease;
+  }
+  .btn-group { display: flex; gap: 8px; align-items: center; }
+  button {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  button:hover { background: rgba(255,255,255,0.22); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div class="badge">CADT · Statistical Data Analysis · Team 01 (kohyal genl)</div>
+    <h1>Part A &amp; Part B:<br/>Two-Sample Hypothesis Testing</h1>
+    <p class="subtitle">
+      Comparing <strong>Phnom Penh vs. Provincial</strong> prices (Part A) and <strong>Retail vs. Wholesale</strong> markups (Part B) in Cambodia (2020–2026) — focusing on <strong>how the Lecture 04 decision tree selects the right test</strong>.
+    </p>
+    <div class="meta">
+      <div><strong>Data Source</strong>WFP / MAFF Cambodia Market Prices (2020–2026)</div>
+      <div><strong>Clean Sample</strong>84,184 rows (from 90,820 total)</div>
+      <div><strong>Primary Test</strong>Wilcoxon Signed-Rank (non-parametric)</div>
+      <div><strong>Cross-Check</strong>One-Sample / Paired <em>t</em>-test</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: DECISION TREE -->
+  <section class="slide">
+    <div class="eyebrow">Test Selection Framework · Lecture 04</div>
+    <h2>Why Wilcoxon Signed-Rank for Both Part A &amp; Part B?</h2>
+    <div class="content">
+      <div class="flow">
+        <div class="flow-step">
+          <div>
+            <div class="step-num">Question 1</div>
+            <div class="q">How many groups?</div>
+            <p class="small-note">ANOVA / Kruskal–Wallis need 3+ groups.</p>
+          </div>
+          <div class="ans"><strong>2 groups</strong><br/>• Part A: PP vs. Provincial<br/>• Part B: Retail vs. Wholesale</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="flow-step">
+          <div>
+            <div class="step-num">Question 2</div>
+            <div class="q">Paired or independent?</div>
+            <p class="small-note">Welch / Mann–Whitney are for independent groups.</p>
+          </div>
+          <div class="ans"><strong>Paired!</strong><br/>• Part A: same commodity<br/>• Part B: same date, market &amp; item</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="flow-step">
+          <div>
+            <div class="step-num">Question 3</div>
+            <div class="q">Differences normal?</div>
+            <p class="small-note">Checked via Shapiro–Wilk, Jarque–Bera &amp; Q–Q plots.</p>
+          </div>
+          <div class="ans"><strong>No — Rejected!</strong><br/>• Part A: <em>p</em> &lt; 0.002<br/>• Part B: <em>p</em> &lt; 10<sup>−300</sup></div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="flow-step result">
+          <div>
+            <div class="step-num">Selected Test</div>
+            <div class="q">Wilcoxon Signed-Rank</div>
+            <p style="font-size:0.84rem;opacity:0.88;">Uses ranks of differences — no bell-curve assumption.</p>
+          </div>
+          <div class="ans"><strong>+ Parametric Cross-Check</strong><br/>One-sample / Paired <em>t</em>-test confirms robustness.</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Key reason we explain this first:</strong> Picking a test <em>after</em> checking pairing and normality follows Lecture 04 strictly, prevents invalid <em>p</em>-values from skewed data, and avoids mixing units like <code>kg</code>, <code>L</code>, and <code>piece</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: DATA & CLEANING -->
+  <section class="slide">
+    <div class="eyebrow">Data Preparation · market_prices.csv</div>
+    <h2>From Raw Cleaned File to Two Test Datasets</h2>
+    <div class="content">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-num">90,820</div>
+          <div class="stat-label">Loaded rows (2003–2026)</div>
+        </div>
+        <div class="card red">
+          <div class="stat-num" style="color:var(--red);">−21</div>
+          <div class="stat-label">Suspect rows dropped</div>
+        </div>
+        <div class="card teal">
+          <div class="stat-num" style="color:var(--teal);">84,184</div>
+          <div class="stat-label">Clean 2020–2026 rows</div>
+        </div>
+        <div class="card amber">
+          <div class="stat-num" style="color:#9A4B0E;">3 units</div>
+          <div class="stat-label">kg · L · piece (never mixed!)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card teal">
+          <h3>Part A Dataset: <code>s2_df</code></h3>
+          <ul>
+            <li>Split by <code>province</code>: <strong>Phnom Penh (2,913 rows)</strong> vs. <strong>Provincial (81,271 rows)</strong>.</li>
+            <li>Group by <code>(commodity, price_type)</code> where both regions have <strong>&ge; 10 rows</strong>.</li>
+            <li>Output: <strong>30 Retail</strong> &amp; <strong>33 Wholesale</strong> matched pairs, each with one unit-free <code>pct_diff</code>.</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3>Part B Dataset: <code>paired</code></h3>
+          <ul>
+            <li>Inner-join <strong>Retail</strong> (42,043 rows) &amp; <strong>Wholesale</strong> (42,141 rows).</li>
+            <li>Matched on exact <code>(date, market_id, commodity)</code>.</li>
+            <li>Output: <strong>41,759 exact pairs</strong> across <strong>47 commodities</strong>, computing <code>diff_khr</code> &amp; <code>markup_pct</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="small-note">Source: WFP / MAFF Cambodia market prices (<code>data/cleaned/market_prices.csv</code>). Note: Phnom Penh has no 2025 rows in the source dataset (covers 2020–2024 &amp; 2026).</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: PART A DESIGN -->
+  <section class="slide">
+    <div class="eyebrow">Part A · Research Design</div>
+    <h2>Why Not Pool Raw KHR Prices? (Option 2 Design)</h2>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card red">
+          <h3 style="color:var(--red);">Problem with Raw Pooling</h3>
+          <ul>
+            <li><strong>Mixes units:</strong> rice (<code>kg</code>), fuel/oil (<code>L</code>), and eggs (<code>piece</code>) cannot be averaged in raw KHR.</li>
+            <li><strong>Unbalanced counts:</strong> Provincial has <strong>81,271 rows</strong> vs. Phnom Penh's <strong>2,913 rows</strong> (~3.5%).</li>
+            <li><strong>Composition bias:</strong> expensive items recorded more often in one region skew the average.</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <h3 style="color:var(--teal);">Our Solution: Matched <code>pct_diff</code></h3>
+          <ul>
+            <li>Compare the <strong>exact same commodity</strong> inside Retail or Wholesale separately.</li>
+            <li>Convert to a <strong>unit-free percentage</strong> so kg, L, and piece are directly comparable.</li>
+            <li><strong>1 commodity = 1 equal vote</strong> in the overall Wilcoxon test.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="formula">
+        pct_diff = ((median(PP) − median(Provincial)) / median(Provincial)) × 100
+      </div>
+
+      <div class="card">
+        <h3>Part A Hypotheses (two-tailed, &alpha; = 0.05 — run separately for Retail &amp; Wholesale)</h3>
+        <p><strong>H<sub>0</sub>:</strong> median(<code>pct_diff</code>) = 0 &nbsp; <em>(no overall price difference between Phnom Penh and provinces)</em><br/>
+           <strong>H<sub>1</sub>:</strong> median(<code>pct_diff</code>) &ne; 0 &nbsp; <em>(overall price difference exists)</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PART A ASSUMPTION TESTING -->
+  <section class="slide">
+    <div class="eyebrow">Part A · Step 4: Assumption Testing</div>
+    <h2>Normality Rejected → Choose Wilcoxon Signed-Rank</h2>
+    <div class="content">
+      <div class="grid-2-wide-right">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <table>
+            <thead>
+              <tr><th>Tier</th><th>k</th><th>Skew</th><th>Shapiro W</th><th>p-value</th><th>Normal?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Retail</strong></td><td>30</td><td>+1.500</td><td>0.8472</td><td>5.41e-04</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+              <tr>
+                <td><strong>Wholesale</strong></td><td>33</td><td>+1.158</td><td>0.8719</td><td>1.07e-03</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="card">
+            <h3>What the test tells us</h3>
+            <ul>
+              <li>Both tiers are strongly <strong>right-skewed</strong> (skew &gt; +1.1).</li>
+              <li>Points bend sharply <strong>above</strong> the dashed normal line at high values (e.g., Pumpkin +60%, Tomatoes +50%).</li>
+              <li>A parametric <em>t</em>-test alone would be unreliable here.</li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <strong>Decision:</strong> Use <strong>Wilcoxon signed-rank</strong> as the primary test, and run a <strong>one-sample <em>t</em>-test</strong> as a cross-check.
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img src="../figures/part_a_qq_plots.png" alt="Part A Q-Q plots" />
+          <div class="fig-cap">Normal Q–Q plots of matched-commodity <code>pct_diff</code> for Retail (k=30) and Wholesale (k=33).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: PART A TEST RESULTS -->
+  <section class="slide">
+    <div class="eyebrow">Part A · Steps 5 &amp; 7: Test Results &amp; Cross-Check</div>
+    <h2>Wilcoxon Signed-Rank Confirms PP Is Higher (~8%)</h2>
+    <div class="content">
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th><th>k</th><th>Median Gap</th><th>PP / Prov / Tied</th>
+            <th>Wilcoxon z</th><th>Effect Size (r)</th><th>Wilcoxon p</th><th>Cross-Check (t, d, p)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Retail</strong></td><td>30</td><td><strong>+8.41%</strong></td><td>20 / 4 / 6</td>
+            <td>3.76</td><td><strong>0.877</strong> (large)</td><td>1.71e-04</td>
+            <td>t=4.01, d=0.732, p=3.90e-04</td>
+          </tr>
+          <tr>
+            <td><strong>Wholesale</strong></td><td>33</td><td><strong>+7.84%</strong></td><td>23 / 7 / 3</td>
+            <td>3.75</td><td><strong>0.785</strong> (large)</td><td>1.74e-04</td>
+            <td>t=4.38, d=0.762, p=1.20e-04</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="card navy">
+          <h3>How Wilcoxon Signed-Rank Works</h3>
+          <ul>
+            <li>Takes the absolute value of each item's <code>pct_diff</code> (ignoring zeros/ties).</li>
+            <li>Ranks those sizes from smallest to largest.</li>
+            <li>Tests whether positive ranks (<strong>PP higher</strong>) significantly outweigh negative ranks (<strong>Provincial higher</strong>).</li>
+            <li><strong>Why great here?</strong> Extreme gaps like +60% can't hijack the <em>p</em>-value.</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <h3>How to Read the Result</h3>
+          <ul>
+            <li><strong>Reject H<sub>0</sub></strong> in both Retail and Wholesale (<em>p</em> &lt; 0.001).</li>
+            <li><strong>Matched <em>r</em> = 0.79–0.88</strong> indicates a <strong>large practical effect</strong> — not just a tiny difference with a small <em>p</em>-value.</li>
+            <li><strong>Robustness check passes:</strong> one-sample <em>t</em>-test agrees 100% (<em>p</em> &lt; 0.001, <em>d</em> &approx; 0.73–0.76).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Conclusion (Part A):</strong> Across matched commodities, Phnom Penh food prices are significantly higher than provincial prices by roughly <strong>+8.4% (Retail)</strong> and <strong>+7.8% (Wholesale)</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: PART A VISUALIZATION -->
+  <section class="slide">
+    <div class="eyebrow">Part A · Step 6: Visualization</div>
+    <h2>Where Are the Biggest Phnom Penh vs. Provincial Gaps?</h2>
+    <div class="content">
+      <div class="fig-box tall">
+        <img src="../figures/part_a_comparison.png" alt="Part A comparison boxplot and bar chart" />
+        <div class="fig-cap">Left: Overall <code>pct_diff</code> distribution across matched commodities (red = PP higher, blue = Provincial higher, gray = tied). Right: Retail bottom 5 &amp; top 10 commodities.</div>
+      </div>
+      <div class="grid-3">
+        <div class="card red" style="padding:10px 14px;"><strong>Top PP higher (Retail):</strong> Pumpkin +60%, Tomatoes +50%, Sweet potatoes +30%</div>
+        <div class="card" style="padding:10px 14px;"><strong>Tied (0%):</strong> Oil (vegetable), Fish sauce, Eggplants, Dry snake head fish</div>
+        <div class="card teal" style="padding:10px 14px;"><strong>Provincial higher:</strong> Striped catfish −7.1%, Catfish −6.7%, Groundnuts −1.7%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: PART B DESIGN & NORMALITY -->
+  <section class="slide">
+    <div class="eyebrow">Part B · Paired Design &amp; Step 4: Assumption Testing</div>
+    <h2>41,759 Exact Pairs — Normality Strongly Rejected</h2>
+    <div class="content">
+      <div class="grid-2-wide-left">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <h3>Hypotheses (two-tailed, &alpha; = 0.05)</h3>
+            <p><code>diff_khr = Retail − Wholesale</code> on exact same <code>(date, market_id, commodity)</code>.<br/>
+               <strong>H<sub>0</sub>:</strong> median(<code>diff_khr</code>) = 0 &nbsp; vs. &nbsp; <strong>H<sub>1</sub>:</strong> median(<code>diff_khr</code>) &ne; 0</p>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Normality Check</th><th>Statistic</th><th>p-value</th><th>Normal?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Shapiro–Wilk (<em>n</em>=1,000 sample)</td><td>W = 0.7200</td><td>6.998e-38</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+              <tr>
+                <td>Shapiro–Wilk per commodity</td><td>47 / 47 fail</td><td>&lt; 0.05</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+              <tr>
+                <td>Jarque–Bera (<code>diff_khr</code>, all 41,759)</td><td>skew=2.78, kurt=17.55</td><td>&lt; 1e-300</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+              <tr>
+                <td>Jarque–Bera (<code>markup_pct</code>, all 41,759)</td><td>skew=2.56, kurt=15.50</td><td>&lt; 1e-300</td>
+                <td><span class="pill fail">No</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="small-note"><strong>Why Jarque–Bera too?</strong> Shapiro–Wilk is designed for <em>n</em> &le; 5,000, so for 41,759 rows we add Jarque–Bera on the full dataset plus a Q–Q plot.</p>
+        </div>
+
+        <div class="fig-box">
+          <img src="../figures/part_b_qq.png" alt="Part B Q-Q plot" />
+          <div class="fig-cap">Q–Q plot of paired <code>diff_khr</code> showing heavy right tail &amp; outliers.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PART B RESULTS & VISUAL -->
+  <section class="slide">
+    <div class="eyebrow">Part B · Steps 5–7: Test Results &amp; Visualization</div>
+    <h2>Retail Exceeds Wholesale in 92.8% of Pairs (+14.29% Median)</h2>
+    <div class="content">
+      <div class="grid-2-wide-right">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card navy">
+            <h3>Primary Test: Wilcoxon Signed-Rank</h3>
+            <p style="margin-top:6px;">
+              <strong>All 41,759 pairs:</strong><br/>
+              z = <strong>170.62</strong> · p &lt; <strong>1e-300</strong><br/>
+              Effect size: <strong>matched r = 0.9977</strong> (very large)<br/>
+              <span style="font-size:0.8rem;opacity:0.88;">Scale −1 to +1: Retail &gt; Wholesale in nearly every non-tied pair.</span><br/>
+              Per commodity: <strong>47 / 47 significant</strong>
+            </p>
+          </div>
+          <div class="card amber">
+            <h3>Cross-Check: Paired <em>t</em>-test</h3>
+            <p style="margin-top:6px;">
+              <code>diff_khr</code>: t = <strong>202.20</strong>, p &lt; 1e-300<br/>
+              Effect size: <strong>Cohen's d<sub>z</sub> = 0.9895</strong> (large)<br/>
+              <code>markup_pct</code> mean = <strong>+17.53%</strong> vs. median <strong>+14.29%</strong><br/>
+              Per commodity: <strong>47 / 47 agree</strong>
+            </p>
+          </div>
+          <div class="card">
+            <h3>Direction &amp; Burden</h3>
+            <ul>
+              <li>Retail &gt; Wholesale: <strong>92.8%</strong> (equal 7.1%, lower 0.1%)</li>
+              <li>Median IQR: <strong>7.3% – 25.0%</strong></li>
+              <li>Wage burden: <strong>+1.61 pct pts</strong> of daily min. wage</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img src="../figures/part_b_markup_commodities.png" alt="Part B Retail markup by commodity" />
+          <div class="fig-cap">Bottom 6 &amp; Top 12 commodities by median paired markup (all-pairs median: +14.3%).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: SUMMARY -->
+  <section class="slide">
+    <div class="eyebrow">Summary · Lecture 04 Decision Table</div>
+    <h2>Part A &amp; Part B Side-by-Side</h2>
+    <div class="content">
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Design &amp; Pairing</th>
+            <th>Normality Check</th>
+            <th>Primary Test</th>
+            <th>Statistic &amp; p</th>
+            <th>Effect Size</th>
+            <th>Cross-Check</th>
+            <th>Decision (&alpha;=0.05)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Part A</strong><br/><span class="small-note">PP vs. Prov</span></td>
+            <td>Paired by <code>commodity</code> inside each tier (unit-free <code>pct_diff</code>)</td>
+            <td>Shapiro–Wilk<br/><span class="pill fail">Reject</span></td>
+            <td><strong>Wilcoxon<br/>signed-rank</strong></td>
+            <td>Retail: z=3.76<br/>p=1.71e-04<br/>Whl: z=3.75<br/>p=1.74e-04</td>
+            <td>Retail: <strong>r=0.877</strong><br/>Whl: <strong>r=0.785</strong></td>
+            <td>One-sample <em>t</em>:<br/>Retail d=0.732<br/>Whl d=0.762<br/><span class="pill ok">Agrees</span></td>
+            <td><strong>Reject H<sub>0</sub></strong><br/>PP <strong>+8.41%</strong> Retail<br/>PP <strong>+7.84%</strong> Whl</td>
+          </tr>
+          <tr>
+            <td><strong>Part B</strong><br/><span class="small-note">Ret vs. Whl</span></td>
+            <td>Paired on exact <code>(date, market_id, commodity)</code> (41,759 pairs)</td>
+            <td>Shapiro–Wilk,<br/>Jarque–Bera<br/><span class="pill fail">Reject</span></td>
+            <td><strong>Wilcoxon<br/>signed-rank</strong></td>
+            <td>z = <strong>170.62</strong><br/>p &lt; 1e-300<br/>(47/47 sig.)</td>
+            <td><strong>r = 0.9977</strong><br/>(very large)</td>
+            <td>Paired <em>t</em>:<br/>t=202.20<br/>d<sub>z</sub>=0.9895<br/><span class="pill ok">Agrees</span></td>
+            <td><strong>Reject H<sub>0</sub></strong><br/><strong>+14.29%</strong> median<br/>markup</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="callout">
+          <strong>Why our methodology is solid:</strong> Every test choice is justified by pairing + normality checks, effect sizes are reported alongside <em>p</em>-values, and parametric cross-checks confirm the exact same conclusions.
+        </div>
+        <div class="callout amber">
+          <strong>Limitations to mention:</strong> Phnom Penh has fewer rows (2,913 vs. 81,271) and no 2025 rows in the dataset. Results measure unit prices rather than household consumption quantities.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Navigation Bar -->
+<div class="controls">
+  <div id="slide-counter">Slide 1 / 10</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="btn-group">
+    <span style="opacity:0.65;margin-right:6px;">Keys: ← → Space · F fullscreen</span>
+    <button id="prev-btn" onclick="changeSlide(-1)">← Prev</button>
+    <button id="next-btn" onclick="changeSlide(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('slide-counter');
+  const progressBar = document.getElementById('progress-bar');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  let current = 0;
+
+  function showSlide(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counter.textContent = `Slide ${current + 1} / ${slides.length}`;
+    progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  function changeSlide(delta) { showSlide(current + delta); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      changeSlide(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      changeSlide(-1);
+    } else if (e.key === 'Home') {
+      showSlide(0);
+    } else if (e.key === 'End') {
+      showSlide(slides.length - 1);
+    } else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  showSlide(0);
+</script>
+</body>
+</html>
