@@ -24,7 +24,7 @@
 
 ## 3. Research Questions
 1. **Trends Over Time:** How have core living-expense prices and indices (food staples, fuel/transport, housing/utilities, and health) changed over time in Cambodia?
-2. **Regional & Market Differences:** Do food prices and estimated food-to-wage burdens differ significantly across regions (Phnom Penh vs. provincial regions), market price types (Retail vs. Wholesale), and food categories?
+2. **Regional & Market Differences:** Do food prices differ significantly across regions (Phnom Penh vs. provincial regions), market price types (Retail vs. Wholesale), and food categories?
 3. **Purchasing Power vs. Inflation:** Do wage increases balance out rising inflation over time in Cambodia, or do prices grow faster than pay?
 
 > *Note (RQ2 scope):* Market-level regional, price-type, and category comparisons use WFP food prices (a core living-expense proxy representing 44.8% of the Phnom Penh CPI basket); non-food categories are analyzed using Phnom Penh CPI indices under RQ1.
