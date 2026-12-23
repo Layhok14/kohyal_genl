@@ -71,4 +71,4 @@ Operational definitions:
 - Notebook: `notebooks/rq3_purchasing_power.ipynb`
 - Inputs: `data/cleaned/monthly_master.csv`, `data/cleaned/min_wage.csv`
 - Checks already in notebook Part 0: 246 unique sorted months; inner join matches 246/246 rows; real statutory minimum-wage formula matches; wage YoY agrees between files (rounding); data types.
-- Run: `uv run --with-requirements notebooks/requirements.txt jupyter lab`
+- Run: `uv run --with-requirements requirements.txt jupyter lab`

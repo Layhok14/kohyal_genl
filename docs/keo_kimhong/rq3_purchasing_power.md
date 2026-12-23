@@ -84,7 +84,7 @@ Baseline: Jan 2006 = 0% cumulative change. Real statutory minimum wage is the no
 ## Reproduction
 
 ```bash
-uv run --with-requirements notebooks/requirements.txt jupyter lab
+uv run --with-requirements requirements.txt jupyter lab
 ```
 
 The executed notebook and figures in this repository were produced with the `pydata-book` conda environment (pandas 3.0.3, scipy 1.18.0):

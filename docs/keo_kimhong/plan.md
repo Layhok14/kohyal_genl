@@ -68,7 +68,7 @@ Operational definitions:
 
 - [x] Scope agreed: A + B1 only; optional items deferred
 - [x] Objective, claimable results and limitations documented
-- [x] Update `notebooks/requirements.txt` (add `scipy`)
+- [x] Update `requirements.txt` (add `scipy`)
 - [x] Restructure notebook markdown to Part 0 / A / B1 / Summary; remove era/C/D content
 - [x] Implement Part A cumulative %, plots and endpoint table
 - [x] Implement Part B1 EDA, normality, Wilcoxon + paired t, effect sizes, conclusion
