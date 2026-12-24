@@ -3,7 +3,7 @@
 **Owner:** Keo Kimhong · **Status:** Complete  
 **Results:** [`rq3_purchasing_power.md`](./rq3_purchasing_power.md) · **Decisions:** [`hypothesis_test_decision.md`](./hypothesis_test_decision.md)
 
-## Structure of `notebooks/rq3_purchasing_power.ipynb`
+## Structure of `notebooks/rq3.ipynb`
 
 - **Part 0:** Load & join `monthly_master.csv` + `min_wage.csv` (246 months, 2006-01 to 2026-06), validation checks, missingness plot.
 - **Part A:** Long-run cumulative % change (CPI vs. nominal minimum wage) + real wage table.

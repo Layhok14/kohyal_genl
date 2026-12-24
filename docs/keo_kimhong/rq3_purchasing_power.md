@@ -1,6 +1,6 @@
 # RQ3 — Do Wage Increases Keep Up With Inflation?
 
-**Owner:** Keo Kimhong · **Notebook:** [`notebooks/rq3_purchasing_power.ipynb`](../../notebooks/rq3_purchasing_power.ipynb)  
+**Owner:** Keo Kimhong · **Notebook:** [`notebooks/rq3.ipynb`](../../notebooks/rq3.ipynb)  
 **Data:** `data/cleaned/monthly_master.csv` + `min_wage.csv` (246 months, 2006-01 to 2026-06; 234 paired YoY months from 2007-01)  
 **Figures:** `figures/rq3_0_missingness.png`, `rq3_A_cumulative_pct.png`, `rq3_B_*.png`
 
@@ -43,7 +43,7 @@ The mean (+4.56 pp) is pulled up by sharp wage-revision months, so the **median 
 ```bash
 uv run --with-requirements requirements.txt jupyter lab
 # or execute headless:
-jupyter nbconvert --to notebook --execute --inplace notebooks/rq3_purchasing_power.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/rq3.ipynb
 ```
 
 See also: [`hypothesis_test_decision.md`](./hypothesis_test_decision.md) (scope decisions) and [`plan.md`](./plan.md) (completed checklist).

@@ -2,7 +2,7 @@
 
 **Data:** `data/cleaned/market_prices.csv` (84,184 clean rows, 2020–2026; 21 suspect rows dropped)  
 **Script:** [`scripts/obj2_region_pricetype.py`](../../scripts/obj2_region_pricetype.py) · **Metrics:** [`obj2_subproblems_2_3_metrics.json`](./obj2_subproblems_2_3_metrics.json)  
-**Notebooks:** archived [`obj2_subproblems_2_3.ipynb`](../../notebooks/archive/obj2_subproblems_2_3.ipynb), consolidated in [`obj2_complete.ipynb`](../../notebooks/obj2_complete.ipynb)
+**Notebooks:** archived [`obj2_subproblems_2_3.ipynb`](../../notebooks/archive/obj2_subproblems_2_3.ipynb), consolidated in [`rq2.ipynb`](../../notebooks/rq2.ipynb)
 
 ## 1. Phnom Penh vs. Provincial
 

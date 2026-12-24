@@ -16,9 +16,9 @@ We combine WFP market prices (2003–2026), Phnom Penh CPI (2006–2026), and ML
 
 | Question | Notebook |
 |---|---|
-| RQ1 — Trends | [`notebooks/objective1_trends.ipynb`](notebooks/objective1_trends.ipynb) |
-| RQ2 — Differences | [`notebooks/obj2_complete.ipynb`](notebooks/obj2_complete.ipynb) |
-| RQ3 — Purchasing power | [`notebooks/rq3_purchasing_power.ipynb`](notebooks/rq3_purchasing_power.ipynb) |
+| RQ1 — Trends | [`notebooks/rq1.ipynb`](notebooks/rq1.ipynb) |
+| RQ2 — Differences | [`notebooks/rq2.ipynb`](notebooks/rq2.ipynb) |
+| RQ3 — Purchasing power | [`notebooks/rq3.ipynb`](notebooks/rq3.ipynb) |
 
 ## Repository layout
 
@@ -33,7 +33,7 @@ docs/         analyst write-ups & HTML slides
 figures/      exported charts for report and slides
 scripts/      reusable Python scripts
 proposal/     project proposal
-submit/       final presentation deck (TEAM01_KOHYAL_GENL.pdf)
+submit/       final presentation deck (local, gitignored)
 ```
 
 ## Quick start

@@ -60,9 +60,9 @@ The team will finish the whole project in **4–5 days, by about Dec 22–23, 20
 - `data/cleaned/`: final clean data for all analysis, made from `data/raw/` by `notebooks/archive/friend_data_qc_eda.ipynb`
 - `proposal/`: the full project proposal
 - `docs/<analyst>/`: each analyst's analysis write-up
-- `notebooks/`: 3 active notebooks (`objective1_trends.ipynb`, `obj2_complete.ipynb`, `rq3_purchasing_power.ipynb`) + `STYLE_GUIDE.md`
+- `notebooks/`: 3 active notebooks (`rq1.ipynb`, `rq2.ipynb`, `rq3.ipynb`) + `STYLE_GUIDE.md`
 - `notebooks/archive/`: older split, practice, data-QC, and scratch notebooks
-- `figures/`, `scripts/`, `submit/`
+- `figures/`, `scripts/`, `submit/` (gitignored)
 
 ## Rules for agents
 - Keep the pipeline reproducible: raw data is read-only, cleaning steps are scripted and documented, and outputs are written to a separate cleaned file.
