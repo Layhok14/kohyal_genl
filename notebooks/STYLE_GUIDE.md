@@ -104,5 +104,5 @@ Every notebook should end with a `summary_df` DataFrame using **these exact 6 co
 ---
 
 ## File Naming
-- One notebook per objective or part: `obj01_trends.ipynb`, `obj02_part1.ipynb`, `obj02_part2.ipynb`, `obj03_purchasing_power.ipynb`.
-- Reference notebook implementing this style: [`obj02_part2.ipynb`](./obj02_part2.ipynb).
+- One notebook per research question: `rq1.ipynb`, `rq2.ipynb`, `rq3.ipynb`.
+- Archived earlier reference notebook: [`archive/obj02_part2.ipynb`](./archive/obj02_part2.ipynb).
