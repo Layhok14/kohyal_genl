@@ -2,7 +2,7 @@
 
 - **Data source:** `data/cleaned/market_prices.csv` (21 suspect rows dropped; **84,184 clean rows in 2020–2026**)
 - **Script:** [`scripts/obj2_region_pricetype.py`](../../scripts/obj2_region_pricetype.py)
-- **Notebook:** [`notebooks/obj2_subproblems_2_3.ipynb`](../../notebooks/obj2_subproblems_2_3.ipynb)
+- **Notebook:** [`notebooks/archive/obj2_subproblems_2_3.ipynb`](../../notebooks/archive/obj2_subproblems_2_3.ipynb) *(archived; consolidated into [`notebooks/obj2_complete.ipynb`](../../notebooks/obj2_complete.ipynb))*
 - **Metrics JSON:** [`docs/kong_sophea/obj2_subproblems_2_3_metrics.json`](./obj2_subproblems_2_3_metrics.json)
 
 ---

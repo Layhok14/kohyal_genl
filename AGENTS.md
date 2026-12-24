@@ -10,7 +10,7 @@ We test whether Cambodian household purchasing power keeps up with inflation by 
 
 - **Language:** Python (pandas, scipy/statsmodels, matplotlib/seaborn)
 - **Repo:** https://github.com/Layhok14/kohyal_genl.git
-- **Team leader:** Leng Layhok · Members: Kong Sophea, Keo Kimhong, + Member 2 (TBD)
+- **Team leader:** Leng Layhok · Members: Horn Koemhoing, Kong Sophea, Keo Kimhong
 
 ## Research questions
 1. **Trends:** How have living-expense prices/indices (food, fuel/transport, housing/utilities, health) changed over time?
@@ -57,10 +57,12 @@ The team will finish the whole project in **4–5 days, by about Dec 22–23, 20
 ## Repo layout (`kohyal_genl/`)
 - `data/raw/`: original source files. Treat them as read-only.
 - `data/processed/`: first processed version. Only `mlvt_minimum_wage_monthly.csv` is used; it must be checked against the MLVT Prakas.
-- `data/cleaned/`: final clean data for all analysis, made from `data/raw/` by `notebooks/friend_data_qc_eda.ipynb`
+- `data/cleaned/`: final clean data for all analysis, made from `data/raw/` by `notebooks/archive/friend_data_qc_eda.ipynb`
 - `proposal/`: the full project proposal
 - `docs/<analyst>/`: each analyst's analysis write-up
-- `notebooks/`, `figures/`, `scripts/`
+- `notebooks/`: 3 active notebooks (`objective1_trends.ipynb`, `obj2_complete.ipynb`, `rq3_purchasing_power.ipynb`) + `STYLE_GUIDE.md`
+- `notebooks/archive/`: older split, practice, data-QC, and scratch notebooks
+- `figures/`, `scripts/`, `submit/`
 
 ## Rules for agents
 - Keep the pipeline reproducible: raw data is read-only, cleaning steps are scripted and documented, and outputs are written to a separate cleaned file.
