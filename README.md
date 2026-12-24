@@ -27,9 +27,9 @@ data/
   raw/        original source files (read-only)
   processed/  earlier processed tables (only min wage is reused)
   cleaned/    final clean data used by all notebooks
-notebooks/    3 active RQ notebooks + STYLE_GUIDE.md
+notebooks/    3 active RQ notebooks
   archive/    old split, practice, data-QC, and scratch notebooks
-docs/         analyst write-ups & HTML slides
+docs/         STYLE_GUIDE.md + concise summaries (data_qc, rq2, rq3)
 figures/      exported charts for report and slides
 scripts/      reusable Python scripts
 proposal/     project proposal
