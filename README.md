@@ -29,7 +29,7 @@ data/
   cleaned/    final clean data used by all notebooks
 notebooks/    3 active RQ notebooks
   archive/    old split, practice, data-QC, and scratch notebooks
-docs/         project_overview.md, STYLE_GUIDE.md, and short summaries (data_qc, rq2, rq3)
+docs/         project_overview.md, STYLE_GUIDE.md, and short summaries (data_qc, rq1, rq2, rq3)
 figures/      exported charts for report and slides
 scripts/      legacy standalone scripts (not required by the active notebooks)
 submit/       final presentation deck (local, gitignored)
